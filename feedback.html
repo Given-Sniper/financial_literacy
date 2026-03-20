@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BizWise SA — Feedback</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .page-header p {
+      margin-top: 8px;
+    }
+
+    /* --- Performance Banner --- */
+    .perf-banner {
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .perf-banner.great {
+      background: rgba(46,160,67,0.1);
+      border: 2px solid var(--green);
+    }
+
+    .perf-banner.okay {
+      background: rgba(245,197,24,0.08);
+      border: 2px solid var(--gold);
+    }
+
+    .perf-banner.poor {
+      background: rgba(218,54,51,0.1);
+      border: 2px solid var(--red);
+    }
+
+    .perf-icon {
+      font-size: 3rem;
+      flex-shrink: 0;
+    }
+
+    .perf-text h2 {
+      font-size: 1.3rem;
+      margin-bottom: 4px;
+    }
+
+    .perf-text p {
+      font-size: 0.9rem;
+    }
+
+    /* --- Tip Cards --- */
+    .tip-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .tip-icon {
+      font-size: 1.8rem;
+      flex-shrink: 0;
+    }
+
+    .tip-body h4 {
+      font-family: 'Righteous', cursive;
+      color: var(--gold);
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+
+    .tip-body p {
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    .tip-card.warning {
+      border-color: var(--red);
+    }
+
+    .tip-card.good {
+      border-color: var(--green);
+    }
+
+    .tip-card.neutral {
+      border-color: var(--gold);
+    }
+
+    /* --- Score Breakdown --- */
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+    }
+
+    .score-label {
+      color: var(--muted);
+    }
+
+    .score-value {
+      font-weight: 700;
+      color: var(--text);
+      min-width: 40px;
+      text-align: right;
+    }
+
+    /* --- Reflection --- */
+    .reflection-box {
+      background: var(--bg);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 28px;
+    }
+
+    .reflection-box h3 {
+      margin-bottom: 12px;
+    }
+
+    .reflection-box p {
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .reflection-box textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.92rem;
+      padding: 14px;
+      resize: vertical;
+      min-height: 100px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .reflection-box textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .reflection-box textarea::placeholder {
+      color: var(--muted);
+    }
+
+    /* --- Cash Warning --- */
+    .cash-warning {
+      background: rgba(218,54,51,0.1);
+      border: 2px solid var(--red);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: var(--text);
+      display: none;
+    }
+
+    .cash-warning.show {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <span class="logo">🇿🇦 BizWise SA</span>
+    <div class="nav-links">
+      <a href="dashboard.html">🏠 Dashboard</a>
+      <a href="index.html">Logout</a>
+    </div>
+  </nav>
+
+  <div class="page container">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div style="display:inline-block; background:var(--gold); color:#000;
+                  font-family:'Righteous',cursive; font-size:0.85rem;
+                  padding:4px 14px; border-radius:99px; margin-bottom:10px;">
+        💡 Month 1 of 6 — Feedback
+      </div>
+      <h1>Here's What Happened</h1>
+      <p>Understanding why you got these results is more important than the results themselves.</p>
+    </div>
+
+    <!-- Performance Banner -->
+    <div class="perf-banner great">
+      <div class="perf-icon">🏆</div>
+      <div class="perf-text">
+        <h2 class="profit">Profitable Month — Well Done!</h2>
+        <p>
+          You made a net profit of <strong style="color:var(--green);">R2,770</strong>
+          on revenue of R18,500. Your pivot to online orders during load
+          shedding was a smart move that boosted both revenue and reputation.
+        </p>
+      </div>
+    </div>
+
+    <!-- Cash Warning (hidden by default — shows if cash is low) -->
+    <div class="cash-warning" id="cash-warning">
+      <span style="font-size:1.6rem;">⚠️</span>
+      <span>
+        <strong>Cash Flow Warning:</strong> Your cash balance has dropped
+        below 30% of your starting capital. You may struggle to cover
+        next month's rent. Cut optional costs immediately.
+      </span>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+
+      <!-- Left: Tips -->
+      <div>
+        <h3 style="margin-bottom:16px;">📌 Personalised Tips</h3>
+
+        <div class="tip-card good">
+          <span class="tip-icon">📣</span>
+          <div class="tip-body">
+            <h4>Marketing ROI is Excellent</h4>
+            <p>
+              Your R1,000 marketing spend generated an estimated R3,400 in
+              extra revenue — that's a 340% ROI. Consider increasing your
+              marketing budget next month to grow further.
+            </p>
+          </div>
+        </div>
+
+        <div class="tip-card neutral">
+          <span class="tip-icon">📦</span>
+          <div class="tip-body">
+            <h4>COGS is 38% of Revenue</h4>
+            <p>
+              Your cost of goods is well controlled at 38%. Industry average
+              for a Spaza Shop is 45–55%. You are buying efficiently —
+              keep it up.
+            </p>
+          </div>
+        </div>
+
+        <div class="tip-card neutral">
+          <span class="tip-icon">👥</span>
+          <div class="tip-body">
+            <h4>Staff Cost is Justified</h4>
+            <p>
+              Your manager costs R3,200 per month. They boosted your
+              operations efficiency by an estimated 10%, adding roughly
+              R1,850 to revenue. The cost is almost covered — but watch
+              this in leaner months.
+            </p>
+          </div>
+        </div>
+
+        <div class="tip-card warning">
+          <span class="tip-icon">💸</span>
+          <div class="tip-body">
+            <h4>Fixed Costs Are 47% of Revenue</h4>
+            <p>
+              Rent + wages + marketing = R8,700, which is 47% of your
+              R18,500 revenue. This is high. If revenue drops next month,
+              you could easily make a loss. Build a cash buffer.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right: Score Breakdown + Concept -->
+      <div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <h3 style="margin-bottom:16px;">📐 Performance Scores</h3>
+
+          <div class="score-row">
+            <span class="score-label">💰 Budgeting</span>
+            <span class="score-value gold">78 / 100</span>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-fill" style="width:78%;"></div>
+          </div>
+
+          <div class="score-row">
+            <span class="score-label">📣 Marketing Efficiency</span>
+            <span class="score-value profit">92 / 100</span>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-fill"
+                 style="width:92%; background:var(--green);"></div>
+          </div>
+
+          <div class="score-row">
+            <span class="score-label">⚡ Risk Response</span>
+            <span class="score-value profit">88 / 100</span>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-fill"
+                 style="width:88%; background:var(--green);"></div>
+          </div>
+
+          <div class="score-row">
+            <span class="score-label">👥 Staff Efficiency</span>
+            <span class="score-value gold">65 / 100</span>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-fill" style="width:65%;"></div>
+          </div>
+
+          <div class="score-row" style="margin-top:8px;">
+            <span class="score-label">📊 Overall Month Score</span>
+            <span class="score-value gold" style="font-size:1.1rem;">81 / 100</span>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-fill" style="width:81%;"></div>
+          </div>
+
+        </div>
+
+        <!-- Concept Box -->
+        <div style="background:var(--bg); border-left:3px solid var(--gold);
+                    border-radius:0 var(--radius) var(--radius) 0;
+                    padding:14px 16px; font-size:0.85rem;">
+          <strong style="color:var(--gold); display:block; margin-bottom:4px;">
+            📚 Concept: Cash Flow vs Profit
+          </strong>
+          A business can show profit on paper but still run out of cash.
+          Cash flow is the actual movement of money in and out.
+          Many profitable businesses fail because they run out of cash
+          before customers pay them. Always monitor both your
+          <em>profit</em> AND your <em>cash balance</em>.
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Reflection Question -->
+    <div class="reflection-box" style="margin-top:28px;">
+      <h3>🤔 Reflection Question</h3>
+      <p>
+        You chose to pivot to online orders during load shedding — and it
+        paid off this month. <strong style="color:var(--text);">
+        What would you do differently if load shedding happened again
+        next month, knowing what you know now?</strong>
+      </p>
+      <textarea
+        placeholder="Type your thoughts here... (There's no wrong answer — this is for your own learning)"
+      ></textarea>
+    </div>
+
+    <!-- Continue Button -->
+    <button class="btn btn-gold btn-full"
+            style="font-size:1.1rem; padding:16px;"
+            onclick="window.location.href='progress.html'">
+      🚀 See My Progress & Unlocks →
+    </button>
+
+  </div>
+
+</body>
+</html>

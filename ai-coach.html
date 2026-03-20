@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BizWise SA — AI Coach</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+
+    .coach-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* --- Coach Profile Card --- */
+    .coach-profile {
+      position: sticky;
+      top: 80px;
+    }
+
+    .coach-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1C2333, #2D333B);
+      border: 3px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.4rem;
+      margin: 0 auto 16px;
+    }
+
+    .coach-name {
+      text-align: center;
+      font-family: 'Righteous', cursive;
+      font-size: 1.2rem;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .coach-title {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .coach-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .coach-stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: var(--bg);
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .coach-stat .cs-label {
+      color: var(--muted);
+    }
+
+    .coach-stat .cs-value {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cs-value.good   { color: var(--green); }
+    .cs-value.warn   { color: var(--gold);  }
+    .cs-value.danger { color: var(--red);   }
+
+    /* --- Chat Area --- */
+    .chat-window {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      height: 420px;
+      overflow-y: auto;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+
+    /* Scrollbar styling */
+    .chat-window::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-window::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+    .chat-window::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 99px;
+    }
+
+    /* --- Messages --- */
+    .msg {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      max-width: 88%;
+    }
+
+    .msg.coach { align-self: flex-start; }
+    .msg.user  {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .msg-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .msg.coach .msg-avatar {
+      background: linear-gradient(135deg, #1C2333, #2D333B);
+      border: 2px solid var(--gold);
+    }
+
+    .msg.user .msg-avatar {
+      background: var(--surface);
+      border: 2px solid var(--border);
+    }
+
+    .msg-bubble {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .msg.coach .msg-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top-left-radius: 2px;
+      color: var(--text);
+    }
+
+    .msg.user .msg-bubble {
+      background: rgba(245,197,24,0.12);
+      border: 1px solid rgba(245,197,24,0.3);
+      border-top-right-radius: 2px;
+      color: var(--text);
+    }
+
+    .msg-bubble strong {
+      color: var(--gold);
+    }
+
+    .msg-bubble .highlight-green { color: var(--green); font-weight: 700; }
+    .msg-bubble .highlight-red   { color: var(--red);   font-weight: 700; }
+    .msg-bubble .highlight-gold  { color: var(--gold);  font-weight: 700; }
+
+    /* Typing indicator */
+    .typing-indicator {
+      display: none;
+      align-self: flex-start;
+    }
+
+    .typing-indicator.show {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 4px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      border-top-left-radius: 2px;
+    }
+
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      animation: bounce 1.2s infinite;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0);    }
+      30%           { transform: translateY(-6px); }
+    }
+
+    /* --- Input Row --- */
+    .chat-input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.92rem;
+      padding: 12px 16px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .chat-input:focus {
+      border-color: var(--gold);
+    }
+
+    .chat-input::placeholder {
+      color: var(--muted);
+    }
+
+    .send-btn {
+      background: var(--gold);
+      border: none;
+      border-radius: var(--radius);
+      padding: 12px 20px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover { opacity: 0.85; }
+
+    /* --- Quick Questions --- */
+    .quick-questions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .quick-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      color: var(--muted);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.8rem;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .quick-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    @media (max-width: 700px) {
+      .coach-layout {
+        grid-template-columns: 1fr;
+      }
+      .coach-profile {
+        position: static;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <span class="logo">🇿🇦 BizWise SA</span>
+    <div class="nav-links">
+      <a href="dashboard.html">🏠 Dashboard</a>
+      <a href="index.html">Logout</a>
+    </div>
+  </nav>
+
+  <div class="page container">
+
+    <!-- Header -->
+    <div style="margin-bottom:28px;">
+      <div style="display:inline-block; background:var(--gold); color:#000;
+                  font-family:'Righteous',cursive; font-size:0.85rem;
+                  padding:4px 14px; border-radius:99px; margin-bottom:10px;">
+        🤖 Month 1 of 6 — AI Coach
+      </div>
+      <h1>Your AI Business Coach</h1>
+      <p style="margin-top:6px;">
+        Ask me anything about your business. I've read your income
+        statement and I'm ready to help.
+      </p>
+    </div>
+
+    <div class="coach-layout">
+
+      <!-- LEFT: Coach Profile + Stats -->
+      <div class="coach-profile">
+        <div class="card">
+
+          <div class="coach-avatar">🤖</div>
+          <div class="coach-name">BizWise Coach</div>
+          <div class="coach-title">Your Personal Business Advisor</div>
+
+          <div class="coach-stats">
+            <div class="coach-stat">
+              <span class="cs-label">💰 Net Profit</span>
+              <span class="cs-value good">R2,770</span>
+            </div>
+            <div class="coach-stat">
+              <span class="cs-label">📣 Marketing ROI</span>
+              <span class="cs-value good">340%</span>
+            </div>
+            <div class="coach-stat">
+              <span class="cs-label">📦 COGS Ratio</span>
+              <span class="cs-value good">38%</span>
+            </div>
+            <div class="coach-stat">
+              <span class="cs-label">💸 Fixed Costs</span>
+              <span class="cs-value warn">47% of rev</span>
+            </div>
+            <div class="coach-stat">
+              <span class="cs-label">⭐ Reputation</span>
+              <span class="cs-value good">87 / 100</span>
+            </div>
+            <div class="coach-stat">
+              <span class="cs-label">🏅 Leaderboard</span>
+              <span class="cs-value warn">#5 of 8</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- RIGHT: Chat -->
+      <div>
+
+        <!-- Chat Window -->
+        <div class="chat-window" id="chatWindow">
+
+          <!-- Opening message from coach -->
+          <div class="msg coach">
+            <div class="msg-avatar">🤖</div>
+            <div class="msg-bubble">
+              <strong>Hey Thabo! 👋</strong><br><br>
+              I've reviewed your Month 1 income statement. Here's my
+              quick summary:<br><br>
+              ✅ You made a
+              <span class="highlight-green">profit of R2,770</span>
+              — great start!<br>
+              ✅ Your marketing ROI was
+              <span class="highlight-green">340%</span>
+              — excellent efficiency.<br>
+              ⚠️ Your fixed costs are
+              <span class="highlight-gold">47% of revenue</span>
+              — watch this carefully.<br><br>
+              Ask me anything about your business — I'm here to help
+              you improve every month. 💡
+            </div>
+          </div>
+
+          <!-- Typing indicator -->
+          <div class="typing-indicator" id="typingIndicator">
+            <div class="msg-avatar"
+                 style="width:34px; height:34px; border-radius:50%;
+                        background:linear-gradient(135deg,#1C2333,#2D333B);
+                        border:2px solid var(--gold); display:flex;
+                        align-items:center; justify-content:center;
+                        font-size:1rem; flex-shrink:0;">🤖</div>
+            <div class="typing-dots">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Quick Questions -->
+        <div class="quick-questions">
+          <button class="quick-btn"
+            onclick="askQuestion('How do I reduce my fixed costs?')">
+            How do I reduce fixed costs?
+          </button>
+          <button class="quick-btn"
+            onclick="askQuestion('What is gross margin?')">
+            What is gross margin?
+          </button>
+          <button class="quick-btn"
+            onclick="askQuestion('Should I increase my marketing budget?')">
+            Increase marketing budget?
+          </button>
+          <button class="quick-btn"
+            onclick="askQuestion('How do I improve my leaderboard rank?')">
+            Improve my ranking?
+          </button>
+          <button class="quick-btn"
+            onclick="askQuestion('What is cash flow and why does it matter?')">
+            What is cash flow?
+          </button>
+        </div>
+
+        <!-- Input Row -->
+        <div class="chat-input-row">
+          <input
+            type="text"
+            class="chat-input"
+            id="chatInput"
+            placeholder="Ask your coach anything..."
+            onkeydown="if(event.key==='Enter') sendMessage()"
+            style="margin:0;"
+          />
+          <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+
+        <!-- Continue Button -->
+        <button class="btn btn-gold btn-full"
+                style="font-size:1rem; padding:14px; margin-top:16px;"
+                onclick="window.location.href='end.html'">
+          🏁 View Final Summary →
+        </button>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+    // Pre-written coach responses based on keywords
+    const responses = [
+      {
+        keywords: ['fixed cost', 'reduce cost', 'cut cost', 'expenses'],
+        reply: `Great question! Your fixed costs this month were <strong>R8,700</strong>
+                (rent R4,500 + marketing R1,000 + wages R3,200).<br><br>
+                Here's how to reduce them:<br>
+                💡 <strong>Rent</strong> is fixed — you can't change it short term.<br>
+                💡 <strong>Marketing</strong> — only increase it if ROI stays above 200%.<br>
+                💡 <strong>Staff wages</strong> — only hire staff if the revenue boost
+                they enable exceeds their cost. Your manager costs R3,200 but only
+                added ~R1,850 in revenue. That's a gap to watch.`
+      },
+      {
+        keywords: ['gross margin', 'gross profit', 'margin'],
+        reply: `<strong>Gross Margin</strong> is one of the most important numbers
+                in business.<br><br>
+                📐 Formula: <strong>(Revenue − COGS) ÷ Revenue × 100%</strong><br><br>
+                Your numbers this month:<br>
+                Revenue = R18,500 | COGS = R7,030<br>
+                Gross Margin = (18,500 − 7,030) ÷ 18,500 =
+                <span class="highlight-green">62%</span><br><br>
+                This means for every R100 you earn,
+                <strong>R62 is available</strong> to cover fixed costs
+                and generate profit. Industry average for a Spaza Shop
+                is around 45–55% — you're above average! 🎉`
+      },
+      {
+        keywords: ['marketing', 'advertis', 'promote'],
+        reply: `Your marketing ROI this month was
+                <span class="highlight-green">340%</span> —
+                that means every R1 you spent on marketing returned R3.40
+                in revenue. That's excellent.<br><br>
+                📈 <strong>My recommendation:</strong> Increase your marketing
+                budget to <strong>R1,500 next month</strong> and watch whether
+                ROI stays above 200%. If it does, keep increasing.
+                If ROI drops below 150%, pull back.<br><br>
+                Remember: marketing only works if your product and reputation
+                are strong. Your reputation is 87/100 — so marketing will
+                work well for you right now. 🚀`
+      },
+      {
+        keywords: ['rank', 'leaderboard', 'position', 'beat', 'top'],
+        reply: `You're currently ranked <strong>#5 out of 8 players</strong>.
+                Sipho at #1 made R8,120 — nearly 3× your profit.<br><br>
+                To climb the leaderboard, focus on:<br>
+                1️⃣ <strong>Pricing strategy</strong> — try Standard or Premium
+                instead of Budget. Higher margin = more profit per sale.<br>
+                2️⃣ <strong>Marketing ROI</strong> — yours is already great.
+                Keep it above 300%.<br>
+                3️⃣ <strong>Event response</strong> — your pivot to online orders
+                was smart. Keep adapting to events quickly.<br><br>
+                If you hit R5,000+ profit in Month 2, you'll jump to Top 3. 🏆`
+      },
+      {
+        keywords: ['cash flow', 'cash', 'money'],
+        reply: `<strong>Cash flow</strong> is the actual movement of money
+                in and out of your business — and it's different from profit.<br><br>
+                ⚠️ A business can be <em>profitable on paper</em> but still
+                run out of cash. This happens when:<br>
+                • Customers owe you money (debtors)<br>
+                • You paid for stock before selling it<br>
+                • A big unexpected cost hits (like equipment repair)<br><br>
+                Your cash balance right now is <strong>R15,000</strong> —
+                that's healthy. But watch it every month.
+                <span class="highlight-gold">Never let cash drop below
+                30% of your starting capital (R4,500).</span>
+                That's your danger zone. 🚨`
+      },
+    ];
+
+    // Default fallback response
+    const fallback = `That's a great question! Based on your Month 1 performance,
+                      here's what I'd focus on:<br><br>
+                      📌 Your strongest area is <strong>marketing efficiency</strong>
+                      (340% ROI).<br>
+                      📌 Your biggest risk is <strong>fixed costs</strong> at 47%
+                      of revenue.<br>
+                      📌 Your next goal should be hitting
+                      <strong>R5,000 profit in Month 2</strong>
+                      to climb the leaderboard.<br><br>
+                      Try asking me about a specific topic — like
+                      "gross margin", "cash flow", or "how to reduce costs". 💡`;
+
+    function findResponse(text) {
+      const lower = text.toLowerCase();
+      for (const r of responses) {
+        if (r.keywords.some(k => lower.includes(k))) {
+          return r.reply;
+        }
+      }
+      return fallback;
+    }
+
+    function addMessage(text, sender) {
+      const window  = document.getElementById('chatWindow');
+      const typing  = document.getElementById('typingIndicator');
+      const div     = document.createElement('div');
+      div.className = 'msg ' + sender;
+
+      const avatar  = document.createElement('div');
+      avatar.className = 'msg-avatar';
+      avatar.textContent = sender === 'coach' ? '🤖' : '🙋';
+
+      const bubble  = document.createElement('div');
+      bubble.className  = 'msg-bubble';
+      bubble.innerHTML  = text;
+
+      div.appendChild(avatar);
+      div.appendChild(bubble);
+
+      // Insert before typing indicator
+      window.insertBefore(div, typing);
+      window.scrollTop = window.scrollHeight;
+    }
+
+    function showTyping(show) {
+      const t = document.getElementById('typingIndicator');
+      t.className = 'typing-indicator' + (show ? ' show' : '');
+      if (show) {
+        const w = document.getElementById('chatWindow');
+        w.scrollTop = w.scrollHeight;
+      }
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const text  = input.value.trim();
+      if (!text) return;
+
+      // Show user message
+      addMessage(text, 'user');
+      input.value = '';
+
+      // Show typing dots then reply
+      showTyping(true);
+      setTimeout(() => {
+        showTyping(false);
+        addMessage(findResponse(text), 'coach');
+      }, 1200);
+    }
+
+    function askQuestion(q) {
+      document.getElementById('chatInput').value = q;
+      sendMessage();
+    }
+
+  </script>
+
+</body>
+</html>

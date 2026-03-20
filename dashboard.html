@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BizWise SA — Dashboard</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="assets/js/game.js"></script>
+  <!-- Chart.js library -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+
+    .welcome-banner {
+      background: linear-gradient(135deg, #161B22, #1C2333);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 28px;
+    }
+
+    .welcome-banner h2 {
+      font-size: 1.6rem;
+      margin-bottom: 4px;
+    }
+
+    .round-badge {
+      display: inline-block;
+      background: var(--gold);
+      color: #000;
+      font-family: 'Righteous', cursive;
+      font-size: 0.85rem;
+      padding: 4px 14px;
+      border-radius: 99px;
+      margin-bottom: 12px;
+    }
+
+    /* --- Action Buttons Grid --- */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .action-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.2s;
+      text-decoration: none;
+      display: block;
+    }
+
+    .action-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-3px);
+    }
+
+    .action-card .icon {
+      font-size: 2.4rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .action-card h3 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .action-card p {
+      font-size: 0.82rem;
+    }
+
+    .action-card.primary {
+      border-color: var(--gold);
+      grid-column: span 2;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      text-align: left;
+      padding: 20px 24px;
+    }
+
+    .action-card.primary .icon {
+      font-size: 3rem;
+      margin: 0;
+    }
+
+    .action-card.primary h3 {
+      font-size: 1.2rem;
+      color: var(--gold);
+    }
+
+    /* --- Charts Section --- */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+    }
+
+    .chart-card h3 {
+      margin-bottom: 4px;
+      font-size: 1rem;
+    }
+
+    .chart-subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 220px;
+    }
+
+    /* --- Goals Section --- */
+    .goals-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .goals-list li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .goals-list li:last-child {
+      border-bottom: none;
+    }
+
+    /* --- XP Bar --- */
+    .xp-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .level-badge {
+      font-family: 'Righteous', cursive;
+      color: var(--gold);
+    }
+
+    /* --- Chart Legend --- */
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 680px) {
+      .charts-grid { grid-template-columns: 1fr; }
+      .action-grid { grid-template-columns: 1fr; }
+      .action-card.primary { grid-column: span 1; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <span class="logo">🇿🇦 BizWise SA</span>
+    <div class="nav-links">
+      <a href="leaderboard.html">🏆 Leaderboard</a>
+      <a href="ai-coach.html">🤖 AI Coach</a>
+      <a href="index.html">Logout</a>
+    </div>
+  </nav>
+
+  <div class="page container">
+
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+      <div class="round-badge">📅 Month 1 of 6</div>
+      <h2>Welcome back, Thabo 👋</h2>
+      <p>Your Spaza Shop is open. Make your decisions for this month.</p>
+    </div>
+
+    <!-- Stat Row -->
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="value gold">R15,000</div>
+        <div class="label">💰 Cash Balance</div>
+      </div>
+      <div class="stat-box">
+        <div class="value profit">R2,770</div>
+        <div class="label">📈 Total Profit</div>
+      </div>
+      <div class="stat-box">
+        <div class="value">1 / 6</div>
+        <div class="label">🗓️ Current Round</div>
+      </div>
+      <div class="stat-box">
+        <div class="value">⭐ 87</div>
+        <div class="label">🏅 Reputation</div>
+      </div>
+    </div>
+
+    <!-- XP & Level -->
+    <div class="card">
+      <div class="xp-row">
+        <span>XP Progress</span>
+        <span class="level-badge">Level 1 — Rookie Entrepreneur</span>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-fill" style="width: 30%;"></div>
+      </div>
+      <p style="font-size:0.82rem;">150 / 500 XP — Keep playing to level up and unlock new features</p>
+    </div>
+
+    <!-- ===================== CHARTS ===================== -->
+    <div class="charts-grid">
+
+      <!-- Chart 1: Profit vs Expenses Bar Chart -->
+      <div class="chart-card">
+        <h3>📊 Profit vs Expenses</h3>
+        <div class="chart-subtitle">Month 1 financial breakdown</div>
+        <div class="chart-container">
+          <canvas id="profitExpensesChart"></canvas>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#2EA043;"></div>
+            Revenue
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#DA3633;"></div>
+            Expenses
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#F5C518;"></div>
+            Net Profit
+          </div>
+        </div>
+      </div>
+
+      <!-- Chart 2: Monthly Progress Line Chart -->
+      <div class="chart-card">
+        <h3>📈 Monthly Progress</h3>
+        <div class="chart-subtitle">Profit growth across all 6 rounds</div>
+        <div class="chart-container">
+          <canvas id="monthlyProgressChart"></canvas>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item">
+            <div class="legend-dot"
+                 style="background:#F5C518; border-radius:2px;
+                        width:18px; height:3px;"></div>
+            Profit per Month
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <!-- ================ END CHARTS ================ -->
+
+    <!-- Main Action Buttons -->
+    <div class="action-grid">
+
+      <a href="business.html" class="action-card primary">
+        <span class="icon">🏪</span>
+        <div>
+          <h3>Make This Month's Decisions</h3>
+          <p>Set your stock, pricing, marketing and staff for Month 2.
+             Every rand counts.</p>
+        </div>
+      </a>
+
+      <a href="scenarios.html" class="action-card">
+        <span class="icon">⚡</span>
+        <h3>Random Event</h3>
+        <p>Something unexpected happened. Respond wisely.</p>
+      </a>
+
+      <a href="outcomes.html" class="action-card">
+        <span class="icon">📊</span>
+        <h3>View Results</h3>
+        <p>See your income statement for this month.</p>
+      </a>
+
+      <a href="progress.html" class="action-card">
+        <span class="icon">🚀</span>
+        <h3>My Progress</h3>
+        <p>XP, skill bars and unlocked features.</p>
+      </a>
+
+      <a href="ai-coach.html" class="action-card">
+        <span class="icon">🤖</span>
+        <h3>AI Coach</h3>
+        <p>Get personalised advice on your performance.</p>
+      </a>
+
+      <a href="leaderboard.html" class="action-card">
+        <span class="icon">🏆</span>
+        <h3>Leaderboard</h3>
+        <p>See how you rank against other players.</p>
+      </a>
+
+    </div>
+
+    <!-- Monthly Goals -->
+    <div class="card">
+      <h3 style="margin-bottom: 16px;">🎯 Month 1 Goals</h3>
+      <ul class="goals-list">
+        <li>
+          <span style="font-size:1.1rem;">✅</span>
+          <span style="color:var(--green);">Made your first business decisions</span>
+        </li>
+        <li>
+          <span style="font-size:1.1rem;">✅</span>
+          <span style="color:var(--green);">Survived the random event this month</span>
+        </li>
+        <li>
+          <span style="font-size:1.1rem;">✅</span>
+          <span style="color:var(--green);">Finished the month with a profit</span>
+        </li>
+        <li>
+          <span style="font-size:1.1rem;">⬜</span>
+          <span>Keep your cash above R5,000 — currently R15,000 ✅</span>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- ===================== CHART JS CODE ===================== -->
+  <script>
+
+  // ── Load state on page load ──────────────────────────────
+  window.addEventListener('load', () => {
+    const state = loadGame();
+
+    // If no game found send back to login
+    if (!state) {
+      window.location.href = 'index.html';
+      return;
+    }
+
+    renderDashboard(state);
+  });
+
+  // ── Render all dashboard elements ────────────────────────
+  function renderDashboard(state) {
+    const config = BUSINESS_CONFIG[state.businessType]
+                || BUSINESS_CONFIG.spaza;
+
+    // ── Welcome banner ──
+    document.querySelector('.welcome-banner h2').textContent
+      = 'Welcome back, ' + state.playerName + ' 👋';
+
+    document.querySelector('.welcome-banner p').textContent
+      = state.businessName + ' is open. Make your decisions for Month '
+      + state.currentRound + '.';
+
+    document.querySelector('.round-badge').textContent
+      = '📅 Month ' + state.currentRound + ' of ' + state.totalRounds;
+
+    // ── Stat boxes ──
+    const statBoxes = document.querySelectorAll('.stat-box .value');
+    statBoxes[0].textContent = toRand(state.cash);
+    statBoxes[0].className   = 'value '
+      + (state.cash >= state.startingCapital ? 'profit' : 'loss');
+
+    statBoxes[1].textContent = toRand(state.totalProfit);
+    statBoxes[1].className   = 'value '
+      + (state.totalProfit >= 0 ? 'profit' : 'loss');
+
+    statBoxes[2].textContent = state.currentRound + ' / ' + state.totalRounds;
+    statBoxes[3].textContent = '⭐ ' + state.reputation;
+
+    // ── XP bar ──
+    const xpForNext  = state.level * 500;
+    const xpProgress = Math.min(100,
+      Math.round(((state.xp % 500) / 500) * 100));
+
+    document.querySelector('.xp-row .level-badge').textContent
+      = 'Level ' + state.level + ' — ' + getLevelTitle(state.level);
+
+    document.querySelector('.bar-fill').style.width = xpProgress + '%';
+
+    document.querySelector('.card p').textContent
+      = (state.xp % 500) + ' / 500 XP — '
+      + (500 - (state.xp % 500)) + ' XP until Level '
+      + (state.level + 1);
+
+    // ── Main action button ──
+    const primaryCard = document.querySelector('.action-card.primary p');
+    primaryCard.textContent
+      = 'Set your stock, pricing, marketing and staff for Month '
+      + state.currentRound + '. Every rand counts.';
+
+    // ── Goals ──
+    renderGoals(state);
+
+    // ── Charts ──
+    renderCharts(state);
+  }
+
+  // ── Goals checklist ──────────────────────────────────────
+  function renderGoals(state) {
+    const goals = document.querySelectorAll('.goals-list li');
+    const lastR = state.lastResults;
+
+    // Goal 1: Made decisions (always done if we have history)
+    setGoal(goals[0],
+      state.history.length > 0,
+      'Made your first business decisions');
+
+    // Goal 2: Survived an event
+    setGoal(goals[1],
+      state.lastScenario !== null,
+      'Survived the random event this month');
+
+    // Goal 3: Finished with profit
+    setGoal(goals[2],
+      lastR && lastR.netProfit > 0,
+      'Finished the month with a profit');
+
+    // Goal 4: Cash above 30% of starting capital
+    const cashTarget = state.startingCapital * 0.3;
+    setGoal(goals[3],
+      state.cash >= cashTarget,
+      'Keep cash above ' + toRand(cashTarget)
+      + ' — currently ' + toRand(state.cash));
+  }
+
+  function setGoal(el, done, text) {
+    if (!el) return;
+    const icon = el.querySelector('.goal-icon, span:first-child');
+    const label = el.querySelector('span:last-child');
+    if (icon) {
+      icon.textContent = done ? '✅' : '⬜';
+    }
+    if (label) {
+      label.textContent = text;
+      label.style.color = done ? 'var(--green)' : '';
+    }
+  }
+
+  // ── Charts ───────────────────────────────────────────────
+  function renderCharts(state) {
+    Chart.defaults.color       = '#8B949E';
+    Chart.defaults.font.family = 'Nunito, sans-serif';
+
+    // ── Chart 1: Profit vs Expenses bar chart ──
+    // Use last round's results if available, else zeros
+    const r = state.lastResults;
+    const revenue  = r ? r.revenue       : 0;
+    const expenses = r ? r.totalExpenses : 0;
+    const profit   = r ? r.netProfit     : 0;
+
+    const ctx1 = document.getElementById('profitExpensesChart')
+                          .getContext('2d');
+
+    new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: ['Revenue', 'Expenses', 'Net Profit'],
+        datasets: [{
+          label: 'Amount (R)',
+          data: [revenue, expenses, profit],
+          backgroundColor: [
+            'rgba(46,160,67,0.85)',
+            'rgba(218,54,51,0.85)',
+            profit >= 0
+              ? 'rgba(245,197,24,0.85)'
+              : 'rgba(218,54,51,0.85)',
+          ],
+          borderColor:  ['#2EA043','#DA3633',
+            profit >= 0 ? '#F5C518' : '#DA3633'],
+          borderWidth:  2,
+          borderRadius: 8,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: c => ' ' + toRand(c.parsed.y)
+            }
+          }
+        },
+        scales: {
+          x: { grid: { color: 'rgba(48,54,61,0.6)' },
+               ticks: { color: '#8B949E' } },
+          y: { grid: { color: 'rgba(48,54,61,0.6)' },
+               ticks: { color: '#8B949E',
+                 callback: v => 'R' + v.toLocaleString('en-ZA') },
+               beginAtZero: true }
+        }
+      }
+    });
+
+    // ── Chart 2: Monthly progress line chart ──
+    const labels  = [];
+    const profits = [];
+
+    for (let i = 1; i <= state.totalRounds; i++) {
+      labels.push('Month ' + i);
+      const h = state.history.find(r => r.round === i);
+      profits.push(h ? h.profit : null);
+    }
+
+    const ctx2 = document.getElementById('monthlyProgressChart')
+                          .getContext('2d');
+
+    new Chart(ctx2, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Net Profit (R)',
+          data:  profits,
+          borderColor:     '#F5C518',
+          backgroundColor: 'rgba(245,197,24,0.08)',
+          pointBackgroundColor: ctx => {
+            const v = ctx.raw;
+            if (v === null)  return '#30363D';
+            return v >= 0    ? '#2EA043' : '#DA3633';
+          },
+          pointBorderColor: '#F5C518',
+          pointRadius:      6,
+          pointHoverRadius: 8,
+          borderWidth:      2,
+          tension:          0.35,
+          fill:             true,
+          spanGaps:         false,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: c => c.raw === null
+                ? ' Not played yet'
+                : ' ' + toRand(c.parsed.y)
+            }
+          }
+        },
+        scales: {
+          x: { grid: { color: 'rgba(48,54,61,0.6)' },
+               ticks: { color: '#8B949E' } },
+          y: { grid: { color: 'rgba(48,54,61,0.6)' },
+               ticks: { color: '#8B949E',
+                 callback: v => 'R' + v.toLocaleString('en-ZA') },
+               beginAtZero: true }
+        }
+      }
+    });
+  }
+
+</script>
+
+</body>
+</html>

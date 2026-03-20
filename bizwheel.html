@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BizWise SA — BizWheel</title>
+<link href="https://fonts.googleapis.com/css2?family=Righteous&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0D1117;--surface:#161B22;--border:#30363D;
+  --gold:#F5C518;--green:#2EA043;--red:#DA3633;
+  --blue:#388BFD;--purple:#8957E5;--text:#E6EDF3;--muted:#8B949E;
+  --radius:14px;
+}
+html,body{height:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh;display:flex;flex-direction:column;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(245,197,24,0.05) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(46,160,67,0.04) 0%,transparent 50%);pointer-events:none;z-index:0;}
+
+.navbar{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;flex-shrink:0;}
+.logo{font-family:'Righteous',cursive;font-size:1.3rem;color:var(--gold);}
+.nav-links a{margin-left:18px;color:var(--muted);font-weight:700;font-size:0.88rem;text-decoration:none;transition:color .2s;}
+.nav-links a:hover{color:var(--gold);}
+
+.game-wrap{flex:1;display:flex;flex-direction:column;align-items:center;padding:24px 20px 48px;position:relative;z-index:1;}
+.game-header{text-align:center;margin-bottom:18px;}
+.game-header h1{font-family:'Righteous',cursive;font-size:2.2rem;color:var(--gold);letter-spacing:1px;margin-bottom:4px;}
+.game-header p{font-size:0.9rem;color:var(--muted);}
+
+.hud{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:22px;}
+.hud-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 22px;text-align:center;min-width:110px;}
+.hud-box .hv{font-family:'Righteous',cursive;font-size:1.3rem;color:var(--gold);}
+.hud-box .hl{font-size:0.75rem;color:var(--muted);margin-top:2px;}
+
+.arena{display:flex;gap:32px;align-items:flex-start;justify-content:center;flex-wrap:wrap;width:100%;max-width:940px;}
+.wheel-side{display:flex;flex-direction:column;align-items:center;gap:18px;}
+
+/* Wheel outer — pointer at top */
+.wheel-outer{position:relative;width:340px;height:340px;}
+.pointer{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:28px solid var(--gold);filter:drop-shadow(0 3px 8px rgba(245,197,24,0.7));z-index:10;}
+#wheelCanvas{width:340px;height:340px;}
+
+/* Spin controls */
+.spin-section{display:flex;flex-direction:column;align-items:center;gap:12px;width:340px;}
+.power-label-row{display:flex;justify-content:space-between;width:100%;font-size:0.82rem;font-weight:700;color:var(--muted);}
+.power-track{width:100%;height:20px;background:var(--border);border-radius:99px;overflow:hidden;border:1px solid #30363D;}
+#powerFill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#2EA043,#F5C518,#DA3633);transition:width .03s linear;}
+
+.spin-btn{
+  width:100%;padding:15px;
+  background:var(--gold);color:#000;
+  font-family:'Righteous',cursive;font-size:1.15rem;
+  border:none;border-radius:var(--radius);cursor:pointer;
+  user-select:none;-webkit-tap-highlight-color:transparent;
+  box-shadow:0 4px 20px rgba(245,197,24,0.3);
+  transition:opacity .18s,transform .1s;
+}
+.spin-btn:hover{opacity:.88;transform:translateY(-2px);}
+.spin-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+.hint-text{font-size:0.82rem;color:var(--muted);text-align:center;line-height:1.6;}
+.hint-text strong{color:var(--gold);}
+
+/* Right panel */
+.right-panel{display:flex;flex-direction:column;gap:16px;width:280px;}
+.panel-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;}
+.panel-card h3{font-family:'Righteous',cursive;font-size:0.95rem;color:var(--gold);margin-bottom:12px;}
+.legend-item{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.84rem;}
+.legend-item:last-child{border-bottom:none;}
+.legend-dot{width:13px;height:13px;border-radius:50%;flex-shrink:0;}
+.history-list{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto;}
+.history-list::-webkit-scrollbar{width:4px;}
+.history-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+.hist-item{display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;padding:6px 10px;background:var(--bg);border-radius:8px;}
+.hist-label{color:var(--muted);}
+.profit{color:var(--green);}.loss{color:var(--red);}.gold{color:var(--gold);}.blue{color:var(--blue);}.purple{color:var(--purple);}
+
+/* Overlay */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.86);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s;}
+.overlay.show{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border:2px solid var(--gold);border-radius:var(--radius);padding:32px;max-width:480px;width:100%;text-align:center;transform:scale(.9);transition:transform .28s;}
+.overlay.show .modal{transform:scale(1);}
+.modal-icon{font-size:3.4rem;margin-bottom:10px;display:block;}
+.modal-title{font-family:'Righteous',cursive;font-size:1.6rem;color:var(--gold);margin-bottom:6px;}
+.modal-sub{font-size:0.92rem;color:var(--muted);margin-bottom:18px;line-height:1.5;}
+.modal-amount{font-family:'Righteous',cursive;font-size:2.2rem;margin-bottom:20px;min-height:2.6rem;}
+.modal-btn{width:100%;padding:13px;background:var(--gold);color:#000;font-family:'Righteous',cursive;font-size:1rem;border:none;border-radius:10px;cursor:pointer;transition:opacity .2s;}
+.modal-btn:hover{opacity:.85;}
+
+/* Quiz */
+.quiz-q{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:16px;line-height:1.55;}
+.quiz-opts{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+.quiz-opt{background:var(--bg);border:2px solid var(--border);border-radius:10px;padding:12px 16px;font-family:'Nunito',sans-serif;font-size:0.92rem;color:var(--text);cursor:pointer;text-align:left;transition:border-color .18s,background .18s;font-weight:700;}
+.quiz-opt:hover{border-color:var(--gold);}
+.quiz-opt.correct{border-color:var(--green);background:rgba(46,160,67,.12);color:var(--green);}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(218,54,51,.12);color:var(--red);}
+.quiz-explain{font-size:0.85rem;line-height:1.55;padding:10px 14px;border-radius:8px;background:var(--bg);margin-bottom:14px;display:none;text-align:left;}
+
+/* Spin glow */
+@keyframes glowPulse{0%,100%{filter:drop-shadow(0 0 12px rgba(245,197,24,0.2));}50%{filter:drop-shadow(0 0 38px rgba(245,197,24,0.6));}}
+.spinning #wheelCanvas{animation:glowPulse .5s ease-in-out infinite;}
+
+#confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:300;}
+
+@media(max-width:700px){.arena{flex-direction:column;align-items:center;}.right-panel{width:340px;}}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <span class="logo">🇿🇦 BizWise SA</span>
+  <div class="nav-links">
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="index.html">Logout</a>
+  </div>
+</nav>
+
+<div class="game-wrap">
+  <div class="game-header">
+    <h1>🎡 BizWheel</h1>
+    <p>Hold the button to spin — release to let it slow down and land on your fate!</p>
+  </div>
+
+  <div class="hud">
+    <div class="hud-box"><div class="hv" id="hudCash">R15,000</div><div class="hl">💰 Cash</div></div>
+    <div class="hud-box"><div class="hv" id="hudXP">0</div><div class="hl">⭐ XP Earned</div></div>
+    <div class="hud-box"><div class="hv" id="hudSpins">5</div><div class="hl">🎡 Spins Left</div></div>
+    <div class="hud-box"><div class="hv" id="hudStreak">0 🔥</div><div class="hl">Streak</div></div>
+  </div>
+
+  <div class="arena">
+    <div class="wheel-side">
+      <div class="wheel-outer" id="wheelOuter">
+        <div class="pointer"></div>
+        <canvas id="wheelCanvas" width="340" height="340"></canvas>
+      </div>
+
+      <div class="spin-section">
+        <div class="power-label-row">
+          <span>⚡ SPIN POWER</span>
+          <span id="powerPct">0%</span>
+        </div>
+        <div class="power-track"><div id="powerFill"></div></div>
+        <button class="spin-btn" id="spinBtn"
+          onmousedown="startSpin()" onmouseup="releaseSpin()"
+          ontouchstart="startSpin(event)" ontouchend="releaseSpin(event)">
+          🎡 HOLD TO SPIN — RELEASE TO STOP
+        </button>
+        <div class="hint-text">
+          Hold longer = <strong>faster spin</strong> = takes longer to stop.<br/>
+          Release and watch it slow down — where it stops is your reward!
+        </div>
+      </div>
+    </div>
+
+    <div class="right-panel">
+      <div class="panel-card">
+        <h3>🗺️ Wheel Segments</h3>
+        <div class="legend-item"><div class="legend-dot" style="background:#2EA043;"></div><span><strong style="color:#2EA043;">Win Money</strong> — Cash added!</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#F5C518;"></div><span><strong style="color:#F5C518;">Quiz Time</strong> — Answer for XP</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#388BFD;"></div><span><strong style="color:#388BFD;">Bonus XP</strong> — Free boost</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#8957E5;"></div><span><strong style="color:#8957E5;">Double!</strong> — 2× next reward</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#DA3633;"></div><span><strong style="color:#DA3633;">Lose Money</strong> — Setback!</span></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#E09B2D;"></div><span><strong style="color:#E09B2D;">Jackpot!</strong> — Big prize 🎉</span></div>
+      </div>
+      <div class="panel-card">
+        <h3>📜 Spin History</h3>
+        <div class="history-list" id="historyList">
+          <div style="font-size:0.8rem;color:var(--muted);text-align:center;padding:12px;">No spins yet — hold and release!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Result Overlay -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <span class="modal-icon" id="mIcon">🎡</span>
+    <div class="modal-title" id="mTitle">You landed on...</div>
+    <div class="modal-sub"   id="mSub"></div>
+    <div id="quizBlock" style="display:none;">
+      <div class="quiz-q"    id="quizQ"></div>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="quiz-explain" id="quizExplain"></div>
+    </div>
+    <div class="modal-amount" id="mAmount"></div>
+    <button class="modal-btn" id="mBtn" onclick="closeModal()">Continue →</button>
+  </div>
+</div>
+
+<canvas id="confettiCanvas"></canvas>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  BIZWHEEL — Spinning Wheel Game
+// ═══════════════════════════════════════════════════
+
+const SEGS = [
+  {label:'WIN R500',    type:'money',  color:'#2EA043',icon:'💰',value:500,  tc:'#fff'},
+  {label:'QUIZ',        type:'quiz',   color:'#F5C518',icon:'❓',value:250,  tc:'#000'},
+  {label:'XP +150',     type:'xp',     color:'#388BFD',icon:'⭐',value:150,  tc:'#fff'},
+  {label:'LOSE R400',   type:'lose',   color:'#DA3633',icon:'💸',value:-400, tc:'#fff'},
+  {label:'WIN R1,000',  type:'money',  color:'#2EA043',icon:'💰',value:1000, tc:'#fff'},
+  {label:'DOUBLE!',     type:'double', color:'#8957E5',icon:'✖2',value:0,   tc:'#fff'},
+  {label:'QUIZ',        type:'quiz',   color:'#F5C518',icon:'❓',value:300,  tc:'#000'},
+  {label:'LOSE R700',   type:'lose',   color:'#DA3633',icon:'💸',value:-700, tc:'#fff'},
+  {label:'JACKPOT R2K', type:'jackpot',color:'#E09B2D',icon:'🎉',value:2000, tc:'#000'},
+  {label:'XP +100',     type:'xp',     color:'#388BFD',icon:'⭐',value:100,  tc:'#fff'},
+  {label:'WIN R750',    type:'money',  color:'#2EA043',icon:'💰',value:750,  tc:'#fff'},
+  {label:'LOSE R300',   type:'lose',   color:'#DA3633',icon:'💸',value:-300, tc:'#fff'},
+];
+const N=SEGS.length, SLICE=(Math.PI*2)/N, CX=170, CY=170, R=158;
+
+const QUESTIONS=[
+  {q:'What does ROI stand for?',opts:['Return On Investment','Rate Of Inflation','Revenue Over Income','Risk Of Insolvency'],ans:0,exp:'ROI = (Gain − Cost) ÷ Cost × 100%. It tells you the return earned for every rand invested.'},
+  {q:'What is COGS?',opts:['Cost Of Goods Sold','Cash On General Spending','Credit Or Grant Summary','Capital On Growth'],ans:0,exp:'COGS is the direct cost of producing the goods you sell — like stock and raw materials.'},
+  {q:'Gross Profit is calculated as:',opts:['Revenue − COGS','Revenue − All Expenses','Cash + Assets','Revenue × Margin%'],ans:0,exp:'Gross Profit = Revenue minus Cost of Goods Sold — before fixed costs like rent and wages.'},
+  {q:'Break-Even Point is when:',opts:['You make R1 profit','Revenue exactly equals total expenses','Cash doubles','Stock runs out'],ans:1,exp:'Break-even = when total revenue equals total expenses. No profit, no loss.'},
+  {q:'Which pricing gives the highest margin per sale?',opts:['Budget','Standard','Premium','Discount'],ans:2,exp:'Premium pricing charges more per item — higher profit margin but fewer customers.'},
+  {q:'Cash Flow is:',opts:['Profit on paper','Actual money moving in and out','Total assets','Monthly salary'],ans:1,exp:'Cash flow is real money movement. A business can be profitable on paper but still fail from a cash shortage.'},
+  {q:'Diversification in investing means:',opts:['All money in one stock','Spreading investments to reduce risk','Borrowing to invest','Selling all assets'],ans:1,exp:'Diversification spreads investments so one loss does not destroy everything.'},
+  {q:'Load shedding in SA is:',opts:['A delivery service','Scheduled Eskom power outages','A business tax','Staff cuts'],ans:1,exp:'Load shedding = Eskom cuts power in rotations. A major and predictable risk for SA businesses.'},
+  {q:'Benchmarking means:',opts:['Setting up equipment','Comparing your performance to others','Testing products','Measuring shelves'],ans:1,exp:'Benchmarking compares your metrics against competitors to find where you can improve.'},
+  {q:'Which of these is a FIXED cost?',opts:['Stock purchased','Marketing spend','Monthly rent','Delivery costs'],ans:2,exp:'Fixed costs stay the same regardless of sales. Rent is always due — one item or a thousand.'},
+  {q:'Compound growth means:',opts:['Same growth each year','Gains earning their own gains','Doubling every month','Equal profit always'],ans:1,exp:'Compound growth = returns earn returns. R1,000 at 10%/year becomes R2,594 in 10 years!'},
+  {q:'Gross Margin % formula is:',opts:['(Revenue−COGS)÷Revenue×100','COGS÷Revenue×100','NetProfit÷Expenses×100','Revenue÷COGS×100'],ans:0,exp:'Gross Margin % = (Revenue − COGS) ÷ Revenue × 100. Shows how much of each rand covers fixed costs + profit.'},
+];
+
+// State
+let cash=15000,xpEarned=0,spinsLeft=5,streak=0,doubleNext=false;
+let isSpinning=false,isHolding=false;
+let currentAngle=0,angularVel=0,maxVel=0;
+let chargeTimer=null,power=0,animId=null;
+let histArr=[];
+
+// Canvas
+const wCv=document.getElementById('wheelCanvas');
+const wCtx=wCv.getContext('2d');
+
+// ── Draw Wheel ──────────────────────────────────────
+function drawWheel(){
+  wCtx.clearRect(0,0,340,340);
+
+  SEGS.forEach((seg,i)=>{
+    const s=currentAngle+i*SLICE, e=s+SLICE, m=s+SLICE/2;
+
+    // Slice
+    wCtx.beginPath();
+    wCtx.moveTo(CX,CY);
+    wCtx.arc(CX,CY,R,s,e);
+    wCtx.closePath();
+    wCtx.fillStyle=seg.color;
+    wCtx.fill();
+    wCtx.strokeStyle='rgba(0,0,0,0.28)';
+    wCtx.lineWidth=1.5;
+    wCtx.stroke();
+
+    // Icon
+    const ir=R*0.78, ix=CX+Math.cos(m)*ir, iy=CY+Math.sin(m)*ir;
+    wCtx.save();
+    wCtx.translate(ix,iy);
+    wCtx.rotate(m+Math.PI/2);
+    wCtx.font='15px serif';
+    wCtx.textAlign='center';
+    wCtx.fillText(seg.icon,0,6);
+    wCtx.restore();
+
+    // Label
+    const tr=R*0.53, tx=CX+Math.cos(m)*tr, ty=CY+Math.sin(m)*tr;
+    wCtx.save();
+    wCtx.translate(tx,ty);
+    wCtx.rotate(m+Math.PI/2);
+    wCtx.textAlign='center';
+    wCtx.fillStyle=seg.tc;
+    wCtx.font='bold 9.5px Nunito,sans-serif';
+    wCtx.shadowColor='rgba(0,0,0,0.6)';
+    wCtx.shadowBlur=3;
+    wCtx.fillText(seg.label,0,4);
+    wCtx.restore();
+  });
+
+  // Dividers
+  for(let i=0;i<N;i++){
+    const a=currentAngle+i*SLICE;
+    wCtx.beginPath();
+    wCtx.moveTo(CX,CY);
+    wCtx.lineTo(CX+Math.cos(a)*R,CY+Math.sin(a)*R);
+    wCtx.strokeStyle='rgba(0,0,0,0.35)';
+    wCtx.lineWidth=2;
+    wCtx.stroke();
+  }
+
+  // Gold ring
+  wCtx.beginPath();
+  wCtx.arc(CX,CY,R,0,Math.PI*2);
+  wCtx.strokeStyle='#F5C518';
+  wCtx.lineWidth=5;
+  wCtx.stroke();
+
+  // Hub
+  const hg=wCtx.createRadialGradient(CX-5,CY-5,2,CX,CY,30);
+  hg.addColorStop(0,'#2a3040');
+  hg.addColorStop(1,'#0D1117');
+  wCtx.beginPath();
+  wCtx.arc(CX,CY,30,0,Math.PI*2);
+  wCtx.fillStyle=hg;
+  wCtx.fill();
+  wCtx.strokeStyle='#F5C518';
+  wCtx.lineWidth=3;
+  wCtx.stroke();
+  wCtx.font='18px serif';
+  wCtx.textAlign='center';
+  wCtx.shadowBlur=0;
+  wCtx.fillText('🎡',CX,CY+7);
+}
+
+// ── Hold to spin ─────────────────────────────────────
+function startSpin(e){
+  if(e)e.preventDefault();
+  if(isSpinning||spinsLeft<=0)return;
+  isHolding=true;
+  power=0;
+  document.getElementById('wheelOuter').classList.add('spinning');
+
+  chargeTimer=setInterval(()=>{
+    if(!isHolding)return;
+    power=Math.min(100,power+1.8);
+    document.getElementById('powerFill').style.width=power+'%';
+    document.getElementById('powerPct').textContent=Math.round(power)+'%';
+
+    // Spin wheel faster as power grows
+    angularVel=0.008+(power/100)*0.35;
+    maxVel=angularVel;
+    currentAngle+=angularVel;
+    drawWheel();
+  },30);
+}
+
+function releaseSpin(e){
+  if(e)e.preventDefault();
+  if(!isHolding)return;
+  isHolding=false;
+  isSpinning=true;
+  clearInterval(chargeTimer);
+
+  document.getElementById('spinBtn').disabled=true;
+  document.getElementById('spinBtn').textContent='⏳ Slowing down...';
+
+  // Decelerate
+  function decel(){
+    angularVel*=0.977;
+    currentAngle+=angularVel;
+    drawWheel();
+    if(angularVel>0.003){
+      animId=requestAnimationFrame(decel);
+    } else {
+      angularVel=0;
+      drawWheel();
+      // Reset power bar
+      document.getElementById('powerFill').style.width='0%';
+      document.getElementById('powerPct').textContent='0%';
+      spinsLeft--;
+      updateHUD();
+      setTimeout(()=>showResult(getTopSegment()),420);
+    }
+  }
+  animId=requestAnimationFrame(decel);
+}
+
+function getTopSegment(){
+  // Pointer is at top = -π/2 in canvas coords
+  let a=((-Math.PI/2)-currentAngle)%(Math.PI*2);
+  if(a<0)a+=Math.PI*2;
+  return Math.floor(a/SLICE)%N;
+}
+
+// ── Results ──────────────────────────────────────────
+function showResult(idx){
+  document.getElementById('wheelOuter').classList.remove('spinning');
+  const seg=SEGS[idx];
+  addHistory(seg);
+  if(seg.type==='quiz') showQuiz(seg);
+  else showDirect(seg);
+}
+
+function showDirect(seg){
+  let val=seg.value,title='',sub='',amtTxt='',amtCls='';
+  const wasDouble=doubleNext&&seg.type!=='double';
+  if(wasDouble){val=val>0?val*2:val;doubleNext=false;}
+
+  switch(seg.type){
+    case 'money':
+      cash+=val;xpEarned+=30;streak++;
+      title='💰 Cash Bonus!';
+      sub=wasDouble?'DOUBLED! Money added to your balance!':'Nice spin! Cash added to your balance.';
+      amtTxt='+'+toRand(val);amtCls='profit';
+      break;
+    case 'jackpot':
+      cash+=val;xpEarned+=80;streak++;
+      title='🎉 JACKPOT!';
+      sub='Incredible! You hit the jackpot!';
+      amtTxt='+'+toRand(val);amtCls='profit';
+      launchConfetti();
+      break;
+    case 'xp':
+      xpEarned+=val;streak++;
+      title='⭐ Bonus XP!';
+      sub='Your business skills are growing. XP added!';
+      amtTxt='+'+val+' XP';amtCls='blue';
+      break;
+    case 'double':
+      doubleNext=true;streak++;
+      title='✖️2 Double Next!';
+      sub='Your NEXT reward will be doubled! Spin wisely.';
+      amtTxt='Active on next spin';amtCls='purple';
+      break;
+    case 'lose':
+      cash+=val;streak=0;
+      title='💸 Business Setback!';
+      sub='Every entrepreneur faces losses. Learn from it and come back stronger!';
+      amtTxt=toRand(val);amtCls='loss';
+      break;
+  }
+  openModal(seg.icon,title,sub,amtTxt,amtCls,false);
+}
+
+function showQuiz(seg){
+  const q=QUESTIONS[Math.floor(Math.random()*QUESTIONS.length)];
+  document.getElementById('mIcon').textContent='❓';
+  document.getElementById('mTitle').textContent='Quiz Time!';
+  document.getElementById('mSub').textContent='Answer correctly → earn '+seg.value+' XP + bonus cash!';
+  document.getElementById('mAmount').textContent='';
+  document.getElementById('mBtn').style.display='none';
+  document.getElementById('quizBlock').style.display='block';
+  document.getElementById('quizExplain').style.display='none';
+  document.getElementById('quizQ').textContent=q.q;
+
+  const optsEl=document.getElementById('quizOpts');
+  optsEl.innerHTML='';
+  let answered=false;
+
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='quiz-opt';
+    btn.textContent=opt;
+    btn.onclick=()=>{
+      if(answered)return;
+      answered=true;
+      optsEl.querySelectorAll('.quiz-opt').forEach((b,j)=>{
+        b.style.pointerEvents='none';
+        if(j===q.ans)b.classList.add('correct');
+      });
+      const correct=i===q.ans;
+      if(!correct)btn.classList.add('wrong');
+
+      const expEl=document.getElementById('quizExplain');
+      expEl.style.display='block';
+      expEl.style.color=correct?'var(--green)':'var(--red)';
+      expEl.innerHTML=(correct?'✅ Correct! ':'❌ Incorrect. ')+q.exp;
+
+      const amtEl=document.getElementById('mAmount');
+      if(correct){
+        const earned=doubleNext?seg.value*2:seg.value;
+        doubleNext=false;
+        xpEarned+=earned;
+        cash+=earned*6;
+        streak++;
+        amtEl.textContent='+'+earned+' XP   +'+toRand(earned*6)+' cash';
+        amtEl.className='modal-amount profit';
+        launchConfetti();
+      } else {
+        streak=0;
+        amtEl.textContent='No reward this time';
+        amtEl.className='modal-amount loss';
+      }
+      updateHUD();
+      document.getElementById('mBtn').style.display='block';
+    };
+    optsEl.appendChild(btn);
+  });
+  document.getElementById('overlay').classList.add('show');
+}
+
+function openModal(icon,title,sub,amtTxt,amtCls,showQuiz){
+  document.getElementById('mIcon').textContent=icon;
+  document.getElementById('mTitle').textContent=title;
+  document.getElementById('mSub').textContent=sub;
+  const amtEl=document.getElementById('mAmount');
+  amtEl.textContent=amtTxt;
+  amtEl.className='modal-amount '+amtCls;
+  document.getElementById('quizBlock').style.display='none';
+  document.getElementById('mBtn').style.display='block';
+  document.getElementById('overlay').classList.add('show');
+  updateHUD();
+}
+
+function closeModal(){
+  document.getElementById('overlay').classList.remove('show');
+  updateHUD();
+  if(spinsLeft<=0){setTimeout(showEndGame,350);return;}
+  isSpinning=false;
+  document.getElementById('spinBtn').disabled=false;
+  document.getElementById('spinBtn').textContent='🎡 HOLD TO SPIN — RELEASE TO STOP';
+}
+
+function showEndGame(){
+  document.getElementById('mIcon').textContent='🏁';
+  document.getElementById('mTitle').textContent='All Spins Used!';
+  document.getElementById('mSub').textContent='Here\'s your final BizWheel result:';
+  document.getElementById('quizBlock').style.display='none';
+  document.getElementById('mAmount').innerHTML=
+    '<div style="font-size:1rem;line-height:2.2;">'+
+    '💰 Final Cash: <span style="color:var(--gold);">'+toRand(cash)+'</span><br/>'+
+    '⭐ XP Earned: <span style="color:var(--gold);">'+xpEarned+'</span><br/>'+
+    '🔥 Final Streak: <span style="color:var(--gold);">'+streak+'</span>'+
+    '</div>';
+  document.getElementById('mBtn').textContent='🔄 Play Again';
+  document.getElementById('mBtn').onclick=resetAll;
+  document.getElementById('overlay').classList.add('show');
+  launchConfetti();
+}
+
+function resetAll(){
+  cash=15000;xpEarned=0;spinsLeft=5;streak=0;doubleNext=false;
+  isSpinning=false;isHolding=false;power=0;angularVel=0;histArr=[];
+  cancelAnimationFrame(animId);clearInterval(chargeTimer);
+  document.getElementById('powerFill').style.width='0%';
+  document.getElementById('powerPct').textContent='0%';
+  document.getElementById('historyList').innerHTML=
+    '<div style="font-size:0.8rem;color:var(--muted);text-align:center;padding:12px;">No spins yet — hold and release!</div>';
+  document.getElementById('spinBtn').disabled=false;
+  document.getElementById('spinBtn').textContent='🎡 HOLD TO SPIN — RELEASE TO STOP';
+  document.getElementById('mBtn').textContent='Continue →';
+  document.getElementById('mBtn').onclick=closeModal;
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('wheelOuter').classList.remove('spinning');
+  currentAngle=0;
+  updateHUD();drawWheel();
+}
+
+// ── HUD ──────────────────────────────────────────────
+function updateHUD(){
+  document.getElementById('hudCash').textContent=toRand(cash);
+  document.getElementById('hudXP').textContent=xpEarned;
+  document.getElementById('hudSpins').textContent=spinsLeft;
+  document.getElementById('hudStreak').textContent=streak+' 🔥';
+}
+
+// ── History ───────────────────────────────────────────
+function addHistory(seg){
+  histArr.unshift(seg);
+  const list=document.getElementById('historyList');
+  if(histArr.length===1)list.innerHTML='';
+  const item=document.createElement('div');
+  item.className='hist-item';
+  let v='';
+  if(seg.type==='money'||seg.type==='jackpot') v='<span class="profit">+'+toRand(seg.value)+'</span>';
+  else if(seg.type==='xp') v='<span class="blue">+'+seg.value+' XP</span>';
+  else if(seg.type==='double') v='<span class="purple">×2 Next</span>';
+  else if(seg.type==='lose') v='<span class="loss">'+toRand(seg.value)+'</span>';
+  else v='<span class="gold">Quiz</span>';
+  item.innerHTML='<span class="hist-label">'+seg.icon+' '+seg.label+'</span>'+v;
+  list.prepend(item);
+}
+
+// ── Confetti ──────────────────────────────────────────
+const confCv=document.getElementById('confettiCanvas');
+const confCtx=confCv.getContext('2d');
+let confPts=[];
+function launchConfetti(){
+  confCv.width=window.innerWidth;confCv.height=window.innerHeight;
+  confPts=Array.from({length:90},()=>({
+    x:Math.random()*confCv.width,y:-20-Math.random()*60,
+    r:4+Math.random()*6,tilt:Math.random()*10,
+    d:8+Math.random()*8,speed:2+Math.random()*4,
+    col:['#F5C518','#2EA043','#388BFD','#8957E5','#E6EDF3','#DA3633'][Math.floor(Math.random()*6)],
+  }));
+  animConf();
+}
+function animConf(){
+  confCtx.clearRect(0,0,confCv.width,confCv.height);
+  confPts.forEach(p=>{
+    confCtx.beginPath();
+    confCtx.ellipse(p.x,p.y,p.r,p.r*0.45,p.tilt,0,Math.PI*2);
+    confCtx.fillStyle=p.col;confCtx.fill();
+    p.y+=p.speed;p.x+=Math.sin(p.d)*1.4;p.tilt+=0.08;p.d+=0.1;
+  });
+  confPts=confPts.filter(p=>p.y<confCv.height+20);
+  if(confPts.length>0)requestAnimationFrame(animConf);
+  else confCtx.clearRect(0,0,confCv.width,confCv.height);
+}
+
+function toRand(n){
+  if(n<0)return '− R'+Math.abs(Math.round(n)).toLocaleString('en-ZA');
+  return 'R'+Math.round(n).toLocaleString('en-ZA');
+}
+
+// ── Init ──────────────────────────────────────────────
+drawWheel();
+updateHUD();
+</script>
+</body>
+</html>

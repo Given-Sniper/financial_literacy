@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BizWise SA — Leaderboard</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .page-header p {
+      margin-top: 8px;
+    }
+
+    /* --- Top 3 Podium --- */
+    .podium {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 36px;
+    }
+
+    .podium-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .podium-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      border: 3px solid var(--border);
+    }
+
+    .podium-slot.first  .podium-avatar { border-color: var(--gold); }
+    .podium-slot.second .podium-avatar { border-color: #C0C0C0;     }
+    .podium-slot.third  .podium-avatar { border-color: #CD7F32;     }
+
+    .podium-name {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .podium-profit {
+      font-family: 'Righteous', cursive;
+      font-size: 0.85rem;
+      color: var(--green);
+    }
+
+    .podium-block {
+      border-radius: 8px 8px 0 0;
+      width: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Righteous', cursive;
+      font-size: 1.4rem;
+      color: #000;
+    }
+
+    .podium-slot.first  .podium-block {
+      height: 90px;
+      background: var(--gold);
+    }
+
+    .podium-slot.second .podium-block {
+      height: 65px;
+      background: #C0C0C0;
+    }
+
+    .podium-slot.third  .podium-block {
+      height: 48px;
+      background: #CD7F32;
+    }
+
+    /* --- Leaderboard Table --- */
+    .lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 28px;
+    }
+
+    .lb-table th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .lb-table td {
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .lb-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .lb-table tr:hover td {
+      background: rgba(245,197,24,0.03);
+    }
+
+    /* Highlight the current player's row */
+    .lb-table tr.you td {
+      background: rgba(245,197,24,0.06);
+    }
+
+    .lb-table tr.you td:first-child {
+      border-left: 3px solid var(--gold);
+    }
+
+    .rank-num {
+      font-family: 'Righteous', cursive;
+      font-size: 1.1rem;
+      color: var(--muted);
+      width: 40px;
+    }
+
+    .rank-num.gold   { color: var(--gold);  }
+    .rank-num.silver { color: #C0C0C0;      }
+    .rank-num.bronze { color: #CD7F32;      }
+
+    .player-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .player-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .player-name {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .player-biz {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .you-badge {
+      display: inline-block;
+      background: var(--gold);
+      color: #000;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .profit-cell {
+      font-family: 'Righteous', cursive;
+      font-size: 1rem;
+    }
+
+    .level-cell {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .trend-up   { color: var(--green); font-size: 0.85rem; }
+    .trend-down { color: var(--red);   font-size: 0.85rem; }
+    .trend-same { color: var(--muted); font-size: 0.85rem; }
+
+    /* --- Challenges --- */
+    .challenge-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .challenge-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .challenge-icon { font-size: 1.8rem; }
+
+    .challenge-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .challenge-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .challenge-reward {
+      font-family: 'Righteous', cursive;
+      font-size: 0.88rem;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+      .podium-block { width: 60px; }
+      .lb-table th:nth-child(4),
+      .lb-table td:nth-child(4) { display: none; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <span class="logo">🇿🇦 BizWise SA</span>
+    <div class="nav-links">
+      <a href="dashboard.html">🏠 Dashboard</a>
+      <a href="index.html">Logout</a>
+    </div>
+  </nav>
+
+  <div class="page container">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div style="display:inline-block; background:var(--gold); color:#000;
+                  font-family:'Righteous',cursive; font-size:0.85rem;
+                  padding:4px 14px; border-radius:99px; margin-bottom:10px;">
+        🏆 Month 1 of 6 — Leaderboard
+      </div>
+      <h1>Leaderboard</h1>
+      <p>How do you rank against other players this month?
+         Study the top performers — what are they doing differently?</p>
+    </div>
+
+    <!-- Podium Top 3 -->
+    <div class="podium">
+
+      <!-- 2nd Place -->
+      <div class="podium-slot second">
+        <div class="podium-avatar">👩</div>
+        <div class="podium-name">Amahle N.</div>
+        <div class="podium-profit">R5,840</div>
+        <div class="podium-block">2</div>
+      </div>
+
+      <!-- 1st Place -->
+      <div class="podium-slot first">
+        <div class="podium-avatar">👨</div>
+        <div class="podium-name">Sipho M.</div>
+        <div class="podium-profit">R8,120</div>
+        <div class="podium-block">1</div>
+      </div>
+
+      <!-- 3rd Place -->
+      <div class="podium-slot third">
+        <div class="podium-avatar">🧑</div>
+        <div class="podium-name">Keabetswe L.</div>
+        <div class="podium-profit">R4,210</div>
+        <div class="podium-block">3</div>
+      </div>
+
+    </div>
+
+    <!-- Full Leaderboard Table -->
+    <div class="card" style="padding: 0; overflow:hidden;">
+      <table class="lb-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Player</th>
+            <th>Net Profit</th>
+            <th>Level</th>
+            <th>Trend</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <tr>
+            <td class="rank-num gold">1</td>
+            <td>
+              <div class="player-cell">
+                <div class="player-avatar">👨</div>
+                <div>
+                  <div class="player-name">Sipho M.</div>
+                  <div class="player-biz">☕ Café</div>
+                </div>
+              </div>
+            </td>
+            <td class="profit-cell profit">R8,120</td>
+            <td class="level-cell">Lvl 2</td>
+            <td class="trend-up">▲ +R8,120</td>
+          </tr>
+
+          <tr>
+            <td class="rank-num silver">2</td>
+            <td>
+              <div class="player-cell">
+                <div class="player-avatar">👩</div>
+                <div>
+                  <div class="player-name">Amahle N.</div>
+                  <div class="player-biz">🛍️ Online Store</div>
+                </div>
+              </div>
+            </td>
+            <td class="profit-cell profit">R5,840</td>
+            <td class="level-cell">Lvl 1</td>
+            <td class="trend-up">▲ +R5,840</td>
+          </tr>
+
+          <tr>
+            <td class="rank-num bronze">3</td>
+            <td>
+              <div class="player-cell">
+                <div class="player-avatar">🧑</div>
+                <div>
+                  <div class="player-name">Keabetswe L.</div>
+                  <div class="player-biz">🔧 Repair Shop</div>
+                </div>
+              </div>
+            </td>
+            <td class="profit-cell profit">R4,210</td>
+            <td class="level-cell">Lvl 1</td>
+            <td class="trend-up">▲ +R4,210</td>
+          </tr>
+
+          <tr>
+            <td class="rank-num">4</td>
+            <td>
+              <div class="player-cell">
+                <div class="player-avatar">👧</div>
+                <div>
+                  <div class="player-name">Naledi D.</div>
+                  <div class="player-biz">🏪 Spaza Shop</div>
+                </div>
+              </div>
+            </td>
+            <td class="profit-cell profit">R3,650</td>
+            <td class="level-cell">Lvl 1</td>
+            <td class="trend-up">▲ +R3,650</td>
+          </tr>
+
+          <!-- Current Player Row -->
+          <tr class="you">
+            <td class="rank-num">5</td>
+            <td>
+              <div class="player-cell">
+                <div class="player-avatar"
+                     style="border:2px solid var(--gold);">🙋</div>
+                <div>
+                  <div class="player-name">
+                    Thabo N.
+                    <span class="you-badge">YOU</span>
+                  </div>
+                  <div class="player-biz">🏪 Spaza Shop</div>
+                </div>
+              </div>
+            </td>
+            <td class="profit-cell profit">R2,770</td>
+            <td class="level-cell">Lvl 1</td>
+            <td class="trend-up">▲ +R2,770</td>
+          </tr>
+
+          <tr>
+            <td class="rank-num">6</td>
+            <td>
+              <div class="player-cell">
+                <div class="player-avatar">👦</div>
+                <div>
+                  <div class="player-name">Tshepo K.</div>
+                  <div class="player-biz">☕ Café</div>
+                </div>
+              </div>
+            </td>
+            <td class="profit-cell profit">R1,980</td>
+            <td class="level-cell">Lvl 1</td>
+            <td class="trend-up">▲ +R1,980</td>
+          </tr>
+
+          <tr>
+            <td class="rank-num">7</td>
+            <td>
+              <div class="player-cell">
+                <div class="player-avatar">👩</div>
+                <div>
+                  <div class="player-name">Zanele M.</div>
+                  <div class="player-biz">🛍️ Online Store</div>
+                </div>
+              </div>
+            </td>
+            <td class="profit-cell loss">− R420</td>
+            <td class="level-cell">Lvl 1</td>
+            <td class="trend-down">▼ − R420</td>
+          </tr>
+
+          <tr>
+            <td class="rank-num">8</td>
+            <td>
+              <div class="player-cell">
+                <div class="player-avatar">🧑</div>
+                <div>
+                  <div class="player-name">Lethabo P.</div>
+                  <div class="player-biz">🔧 Repair Shop</div>
+                </div>
+              </div>
+            </td>
+            <td class="profit-cell loss">− R1,100</td>
+            <td class="level-cell">Lvl 1</td>
+            <td class="trend-down">▼ − R1,100</td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Benchmarking Concept -->
+    <div style="background:var(--bg); border-left:3px solid var(--gold);
+                border-radius:0 var(--radius) var(--radius) 0;
+                padding:14px 16px; margin-bottom:28px; font-size:0.88rem;">
+      <strong style="color:var(--gold); display:block; margin-bottom:4px;">
+        📚 Concept: Benchmarking
+      </strong>
+      Sipho is making R8,120 profit while you made R2,770.
+      That's nearly 3× more. Before playing next month, ask yourself:
+      <em>What decisions could Sipho be making differently?
+      Higher pricing? Less stock waste? Better marketing ROI?</em>
+      Benchmarking means studying top performers and adapting their strategies.
+    </div>
+
+    <!-- Monthly Challenges -->
+    <h2 style="margin-bottom:16px;">🎯 Active Challenges</h2>
+
+    <div class="challenge-card">
+      <div class="challenge-info">
+        <span class="challenge-icon">💰</span>
+        <div>
+          <div class="challenge-name">Profit Maximiser</div>
+          <div class="challenge-desc">
+            Finish Month 2 with a net profit above R5,000
+          </div>
+        </div>
+      </div>
+      <span class="challenge-reward">+200 XP</span>
+    </div>
+
+    <div class="challenge-card">
+      <div class="challenge-info">
+        <span class="challenge-icon">🏆</span>
+        <div>
+          <div class="challenge-name">Beat the Market</div>
+          <div class="challenge-desc">
+            Climb into the Top 3 on the leaderboard by Month 3
+          </div>
+        </div>
+      </div>
+      <span class="challenge-reward">+300 XP</span>
+    </div>
+
+    <div class="challenge-card">
+      <div class="challenge-info">
+        <span class="challenge-icon">📣</span>
+        <div>
+          <div class="challenge-name">Marketing Master</div>
+          <div class="challenge-desc">
+            Achieve a marketing ROI above 300% next month
+          </div>
+        </div>
+      </div>
+      <span class="challenge-reward">+150 XP</span>
+    </div>
+
+    <!-- Continue Button -->
+    <button class="btn btn-gold btn-full"
+            style="font-size:1.1rem; padding:16px; margin-top:8px;"
+            onclick="window.location.href='ai-coach.html'">
+      🤖 Talk to the AI Coach →
+    </button>
+
+  </div>
+
+</body>
+</html>

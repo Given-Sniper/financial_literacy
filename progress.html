@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BizWise SA — Progress</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .page-header p {
+      margin-top: 8px;
+    }
+
+    /* --- Level Card --- */
+    .level-card {
+      background: linear-gradient(135deg, #1C2333, #161B22);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 28px;
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .level-badge-big {
+      display: inline-block;
+      background: var(--gold);
+      color: #000;
+      font-family: 'Righteous', cursive;
+      font-size: 1rem;
+      padding: 6px 20px;
+      border-radius: 99px;
+      margin-bottom: 12px;
+    }
+
+    .level-number {
+      font-family: 'Righteous', cursive;
+      font-size: 4rem;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .level-title {
+      font-family: 'Righteous', cursive;
+      font-size: 1.4rem;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .xp-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .xp-gained {
+      display: inline-block;
+      background: rgba(245,197,24,0.15);
+      color: var(--gold);
+      font-family: 'Righteous', cursive;
+      font-size: 0.85rem;
+      padding: 4px 14px;
+      border-radius: 99px;
+      margin-top: 12px;
+    }
+
+    /* --- Skills Section --- */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .skill-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .skill-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .skill-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .skill-score {
+      font-family: 'Righteous', cursive;
+      font-size: 1rem;
+      color: var(--gold);
+    }
+
+    .skill-change {
+      font-size: 0.78rem;
+      color: var(--green);
+      margin-top: 4px;
+    }
+
+    /* --- Unlocks Section --- */
+    .unlock-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .unlock-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 14px;
+      text-align: center;
+      transition: border-color 0.2s;
+    }
+
+    .unlock-card.unlocked {
+      border-color: var(--green);
+    }
+
+    .unlock-card.locked {
+      opacity: 0.5;
+    }
+
+    .unlock-card .unlock-icon {
+      font-size: 2rem;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .unlock-card h4 {
+      font-size: 0.88rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .unlock-card p {
+      font-size: 0.78rem;
+    }
+
+    .unlock-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 99px;
+      margin-top: 8px;
+    }
+
+    .tag-unlocked {
+      background: rgba(46,160,67,0.2);
+      color: var(--green);
+    }
+
+    .tag-locked {
+      background: var(--border);
+      color: var(--muted);
+    }
+
+    /* --- Challenges --- */
+    .challenge-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .challenge-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .challenge-icon {
+      font-size: 1.8rem;
+    }
+
+    .challenge-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .challenge-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .challenge-reward {
+      font-family: 'Righteous', cursive;
+      font-size: 0.88rem;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+      .skills-grid  { grid-template-columns: 1fr; }
+      .unlock-grid  { grid-template-columns: 1fr 1fr; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <span class="logo">🇿🇦 BizWise SA</span>
+    <div class="nav-links">
+      <a href="dashboard.html">🏠 Dashboard</a>
+      <a href="index.html">Logout</a>
+    </div>
+  </nav>
+
+  <div class="page container">
+
+    <!-- Header -->
+    <div class="page-header">
+      <div style="display:inline-block; background:var(--gold); color:#000;
+                  font-family:'Righteous',cursive; font-size:0.85rem;
+                  padding:4px 14px; border-radius:99px; margin-bottom:10px;">
+        🚀 Month 1 of 6 — Progression
+      </div>
+      <h1>Your Progress</h1>
+      <p>Every decision you make grows your skills. Here's what you've earned.</p>
+    </div>
+
+    <!-- Level Card -->
+    <div class="level-card">
+      <div class="level-badge-big">🎮 Current Level</div>
+      <div class="level-number">1</div>
+      <div class="level-title">Rookie Entrepreneur</div>
+
+      <div class="xp-label-row">
+        <span>0 XP</span>
+        <span>500 XP — Level 2</span>
+      </div>
+      <div class="bar-wrap" style="margin:0;">
+        <div class="bar-fill" style="width: 30%;"></div>
+      </div>
+
+      <div class="xp-gained">✨ +150 XP earned this month</div>
+    </div>
+
+    <!-- Skills -->
+    <h2 style="margin-bottom:16px;">🧠 Skill Development</h2>
+    <div class="skills-grid">
+
+      <div class="skill-card">
+        <div class="skill-header">
+          <span class="skill-name">💰 Budgeting</span>
+          <span class="skill-score">78</span>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-fill" style="width:78%;"></div>
+        </div>
+        <div class="skill-change">▲ +18 this month</div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-header">
+          <span class="skill-name">🧭 Decision Making</span>
+          <span class="skill-score">72</span>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-fill" style="width:72%;"></div>
+        </div>
+        <div class="skill-change">▲ +22 this month</div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-header">
+          <span class="skill-name">📣 Marketing</span>
+          <span class="skill-score">92</span>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-fill"
+               style="width:92%; background:var(--green);"></div>
+        </div>
+        <div class="skill-change">▲ +32 this month</div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-header">
+          <span class="skill-name">⚙️ Operations</span>
+          <span class="skill-score">65</span>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-fill" style="width:65%;"></div>
+        </div>
+        <div class="skill-change">▲ +15 this month</div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-header">
+          <span class="skill-name">📈 Investing</span>
+          <span class="skill-score">10</span>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-fill"
+               style="width:10%; background:var(--muted);"></div>
+        </div>
+        <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">
+          🔒 Unlocks at Level 3
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Unlocks -->
+    <h2 style="margin-bottom:16px;">🔓 Feature Unlocks</h2>
+    <div class="unlock-grid">
+
+      <div class="unlock-card unlocked">
+        <span class="unlock-icon">🏪</span>
+        <h4>Basic Business</h4>
+        <p>Run your core business operations</p>
+        <span class="unlock-tag tag-unlocked">✅ Unlocked</span>
+      </div>
+
+      <div class="unlock-card unlocked">
+        <span class="unlock-icon">📣</span>
+        <h4>Marketing Tools</h4>
+        <p>Set and track your marketing budget</p>
+        <span class="unlock-tag tag-unlocked">✅ Unlocked</span>
+      </div>
+
+      <div class="unlock-card locked">
+        <span class="unlock-icon">🎁</span>
+        <h4>Loyalty Programme</h4>
+        <p>Reward repeat customers</p>
+        <span class="unlock-tag tag-locked">🔒 Month 2</span>
+      </div>
+
+      <div class="unlock-card locked">
+        <span class="unlock-icon">📦</span>
+        <h4>Second Product</h4>
+        <p>Add a new product line</p>
+        <span class="unlock-tag tag-locked">🔒 Month 4</span>
+      </div>
+
+      <div class="unlock-card locked">
+        <span class="unlock-icon">📈</span>
+        <h4>JSE Investing</h4>
+        <p>Invest profits in the stock market</p>
+        <span class="unlock-tag tag-locked">🔒 Level 3</span>
+      </div>
+
+      <div class="unlock-card locked">
+        <span class="unlock-icon">🏢</span>
+        <h4>Business Expansion</h4>
+        <p>Open a second location</p>
+        <span class="unlock-tag tag-locked">🔒 Month 6</span>
+      </div>
+
+    </div>
+
+    <!-- Monthly Challenges -->
+    <h2 style="margin-bottom:16px;">🎯 Monthly Challenges</h2>
+
+    <div class="challenge-card">
+      <div class="challenge-info">
+        <span class="challenge-icon">💰</span>
+        <div>
+          <div class="challenge-name">Profit Maximiser</div>
+          <div class="challenge-desc">
+            Finish Month 2 with a net profit above R5,000
+          </div>
+        </div>
+      </div>
+      <span class="challenge-reward">+200 XP</span>
+    </div>
+
+    <div class="challenge-card">
+      <div class="challenge-info">
+        <span class="challenge-icon">📣</span>
+        <div>
+          <div class="challenge-name">Marketing Master</div>
+          <div class="challenge-desc">
+            Achieve a marketing ROI above 300% next month
+          </div>
+        </div>
+      </div>
+      <span class="challenge-reward">+150 XP</span>
+    </div>
+
+    <div class="challenge-card">
+      <div class="challenge-info">
+        <span class="challenge-icon">⭐</span>
+        <div>
+          <div class="challenge-name">Reputation Builder</div>
+          <div class="challenge-desc">
+            Reach a reputation score of 90 or above
+          </div>
+        </div>
+      </div>
+      <span class="challenge-reward">+100 XP</span>
+    </div>
+
+    <!-- Concept Box -->
+    <div style="background:var(--bg); border-left:3px solid var(--gold);
+                border-radius:0 var(--radius) var(--radius) 0;
+                padding:14px 16px; margin:24px 0; font-size:0.88rem;">
+      <strong style="color:var(--gold); display:block; margin-bottom:4px;">
+        📚 Concept: Compound Growth
+      </strong>
+      Just like money invested at 10% per year grows exponentially,
+      your business skills compound too. Small improvements every month
+      lead to dramatically better decisions by Month 6.
+      R1,000 invested today at 10% annual return = <strong>R2,594</strong> in 10 years
+      — without adding another rand.
+    </div>
+
+    <!-- Continue Button -->
+    <button class="btn btn-gold btn-full"
+            style="font-size:1.1rem; padding:16px;"
+            onclick="window.location.href='leaderboard.html'">
+      🏆 See the Leaderboard →
+    </button>
+
+  </div>
+
+</body>
+</html>

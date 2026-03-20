@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BizWise SA — Random Event</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+
+    .event-card {
+      background: linear-gradient(135deg, #1C2333, #161B22);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    .event-icon {
+      font-size: 4rem;
+      display: block;
+      margin-bottom: 16px;
+    }
+
+    .event-card h2 {
+      font-size: 1.8rem;
+      margin-bottom: 12px;
+    }
+
+    .event-card p {
+      font-size: 1rem;
+      max-width: 560px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    .event-tag {
+      display: inline-block;
+      background: var(--gold);
+      color: #000;
+      font-family: 'Righteous', cursive;
+      font-size: 0.8rem;
+      padding: 4px 14px;
+      border-radius: 99px;
+      margin-bottom: 16px;
+    }
+
+    /* --- Concept Box --- */
+    .concept-box {
+      background: var(--bg);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 14px 16px;
+      margin-bottom: 28px;
+      font-size: 0.88rem;
+    }
+
+    .concept-box strong {
+      color: var(--gold);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* --- Choice Buttons --- */
+    .choices-title {
+      font-family: 'Righteous', cursive;
+      color: var(--gold);
+      font-size: 1.1rem;
+      margin-bottom: 16px;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .choice-btn {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
+      font-family: 'Nunito', sans-serif;
+      color: var(--text);
+      width: 100%;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--gold);
+      transform: translateX(4px);
+    }
+
+    .choice-btn.selected {
+      border-color: var(--gold);
+      background: #1C2333;
+    }
+
+    .choice-btn .choice-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .choice-btn .choice-text {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .choice-btn .choice-hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* --- Result Panel (hidden until choice made) --- */
+    .result-panel {
+      display: none;
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+      border: 2px solid var(--border);
+    }
+
+    .result-panel.positive {
+      border-color: var(--green);
+      background: rgba(46, 160, 67, 0.08);
+    }
+
+    .result-panel.negative {
+      border-color: var(--red);
+      background: rgba(218, 54, 51, 0.08);
+    }
+
+    .result-panel.neutral {
+      border-color: var(--gold);
+      background: rgba(245, 197, 24, 0.06);
+    }
+
+    .result-panel h3 {
+      margin-bottom: 8px;
+    }
+
+    .result-panel p {
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .result-impact {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .impact-badge {
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .impact-positive {
+      background: rgba(46,160,67,0.2);
+      color: var(--green);
+    }
+
+    .impact-negative {
+      background: rgba(218,54,51,0.2);
+      color: var(--red);
+    }
+
+    .impact-neutral {
+      background: rgba(245,197,24,0.15);
+      color: var(--gold);
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <span class="logo">🇿🇦 BizWise SA</span>
+    <div class="nav-links">
+      <a href="dashboard.html">🏠 Dashboard</a>
+      <a href="index.html">Logout</a>
+    </div>
+  </nav>
+
+  <div class="page container">
+
+    <!-- Event Card -->
+    <div class="event-card">
+      <span class="event-tag">⚡ Random Event — Month 1</span>
+      <span class="event-icon">🔌</span>
+      <h2>Load Shedding — Stage 4</h2>
+      <p>
+        Eskom has announced Stage 4 load shedding this week.
+        Your business will lose 8 hours of operating time.
+        Customers are frustrated and foot traffic is down.
+        How do you respond?
+      </p>
+    </div>
+
+    <!-- Concept Box -->
+    <div class="concept-box">
+      <strong>📚 Concept: Risk Management & Contingency Planning</strong>
+      Risk management means identifying threats before they happen and
+      having a plan ready. In South Africa, load shedding is a predictable
+      risk — businesses that plan for it survive better than those that don't.
+      A contingency plan answers: <em>"What do we do when something goes wrong?"</em>
+    </div>
+
+    <!-- Choices -->
+    <div class="choices-title">How do you respond?</div>
+
+    <div class="choices-grid">
+
+      <button class="choice-btn" onclick="selectChoice(this, 0)">
+        <div class="choice-label">Option A</div>
+        <div class="choice-text">🔋 Rent a generator for R1,500</div>
+        <div class="choice-hint">
+          Keep operating during outages. Costs money but protects revenue.
+        </div>
+      </button>
+
+      <button class="choice-btn" onclick="selectChoice(this, 1)">
+        <div class="choice-label">Option B</div>
+        <div class="choice-text">🕯️ Reduce hours and wait it out</div>
+        <div class="choice-hint">
+          Save the R1,500 but lose some sales. Low risk, low reward.
+        </div>
+      </button>
+
+      <button class="choice-btn" onclick="selectChoice(this, 2)">
+        <div class="choice-label">Option C</div>
+        <div class="choice-text">📱 Move sales online temporarily</div>
+        <div class="choice-hint">
+          Pivot to online orders. Requires delivery driver — risky but innovative.
+        </div>
+      </button>
+
+    </div>
+
+    <!-- Result Panel (shown after choice) -->
+    <div class="result-panel" id="result-panel">
+      <h3 id="result-title"></h3>
+      <p id="result-text"></p>
+      <div class="result-impact" id="result-impact"></div>
+    </div>
+
+    <!-- Continue Button (hidden until choice made) -->
+    <button class="btn btn-gold btn-full"
+            id="continue-btn"
+            style="display:none; font-size:1.1rem; padding:16px;"
+            onclick="window.location.href='outcomes.html'">
+      📊 See This Month's Results →
+    </button>
+
+  </div>
+
+  <script>
+
+    // Consequences for each choice
+    const consequences = [
+      {
+        type:   'neutral',
+        title:  '🔋 Smart move — but it cost you',
+        text:   'You rented a generator and kept the business running. Reve

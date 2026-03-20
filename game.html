@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bean & Brew — Café Business Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#f0f4ff;font-family:'Nunito',sans-serif;overflow:hidden;height:100vh;width:100vw;}
+#gameCanvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;}
+
+/* ── SCREENS ── */
+.screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* ── TITLE SCREEN ── */
+#titleScreen{background:linear-gradient(160deg,#e8f0ff 0%,#f5f8ff 50%,#fff8ed 100%);}
+.title-art{font-family:'Press Start 2P',monospace;color:#1a3fbe;font-size:clamp(26px,4.5vw,52px);text-align:center;text-shadow:3px 3px 0 rgba(26,63,190,0.15);margin-bottom:10px;letter-spacing:3px;}
+.title-sub{font-family:'Press Start 2P',monospace;color:#d4860a;font-size:clamp(10px,1.8vw,17px);text-align:center;margin-bottom:36px;letter-spacing:2px;}
+.char-select{display:flex;gap:24px;margin-bottom:36px;flex-wrap:wrap;justify-content:center;}
+.char-card{background:#ffffff;border:2.5px solid #c8d8f0;border-radius:12px;padding:16px 14px;cursor:pointer;transition:all .2s;text-align:center;width:130px;box-shadow:0 2px 10px rgba(26,63,190,0.08);}
+.char-card:hover,.char-card.sel{border-color:#1a3fbe;background:#eef2ff;transform:translateY(-4px);box-shadow:0 6px 20px rgba(26,63,190,0.14);}
+.char-canvas{display:block;margin:0 auto 8px;image-rendering:pixelated;}
+.char-name{font-family:'Press Start 2P',monospace;font-size:8px;color:#1a3fbe;margin-bottom:4px;}
+.char-trait{font-size:11px;color:#3d5a9a;line-height:1.5;font-weight:700;}
+.btn-start{font-family:'Press Start 2P',monospace;background:#1a3fbe;color:#ffffff;border:none;padding:16px 44px;font-size:15px;border-radius:10px;cursor:pointer;letter-spacing:1px;transition:all .2s;box-shadow:0 5px 0 #102590;}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 7px 0 #102590;background:#142fa0;}
+.btn-start:active{transform:translateY(2px);box-shadow:0 3px 0 #102590;}
+
+/* ── HUD ── */
+#hud{position:absolute;top:0;left:0;right:0;pointer-events:none;z-index:50;}
+.hud-top{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:#1a3fbe;box-shadow:0 2px 10px rgba(26,63,190,0.3);}
+.hud-stat{background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);border-radius:7px;padding:6px 13px;display:flex;align-items:center;gap:5px;}
+.hud-lbl{font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(255,255,255,0.78);}
+.hud-val{font-family:'Press Start 2P',monospace;font-size:12px;color:#ffd580;}
+.hud-stats-row{display:flex;gap:6px;flex-wrap:wrap;}
+.day-bar-wrap{background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);border-radius:7px;padding:6px 12px;display:flex;align-items:center;gap:8px;}
+.day-bar-track{width:110px;height:8px;background:rgba(255,255,255,0.22);border-radius:4px;overflow:hidden;}
+.day-bar-fill{height:100%;background:linear-gradient(90deg,#f5c518,#ff9f43);border-radius:3px;transition:width .3s;}
+
+/* ── DIALOGUE / HINT BOX ── */
+#dialogBox{position:absolute;bottom:80px;left:50%;transform:translateX(-50%);width:min(680px,92vw);background:#ffffff;border:2.5px solid #1a3fbe;border-radius:14px;padding:18px 22px;z-index:100;display:none;box-shadow:0 6px 28px rgba(26,63,190,0.2);}
+.dlg-speaker{font-family:'Press Start 2P',monospace;font-size:10px;color:#1a3fbe;margin-bottom:7px;}
+.dlg-text{font-size:15px;color:#0f1f5c;line-height:1.75;font-weight:600;}
+.dlg-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.dlg-btn{font-family:'Press Start 2P',monospace;background:#1a3fbe;color:#ffffff;border:none;padding:9px 16px;font-size:9px;border-radius:7px;cursor:pointer;pointer-events:all;transition:all .15s;}
+.dlg-btn:hover{background:#142fa0;}
+.dlg-btn.sec{background:#f0f4ff;color:#1a3fbe;border:1.5px solid #c8d8f0;}
+.dlg-btn.sec:hover{background:#e0e8ff;}
+
+/* ── TASK PANEL ── */
+#taskPanel{position:absolute;top:62px;left:10px;width:230px;background:#ffffff;border:2px solid #1a3fbe;border-radius:12px;padding:14px;z-index:60;pointer-events:all;box-shadow:0 4px 18px rgba(26,63,190,0.18);display:none;}
+.task-title{font-family:'Press Start 2P',monospace;font-size:10px;color:#1a3fbe;margin-bottom:10px;}
+.task-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;padding:9px 10px;background:#f0f4ff;border:1px solid #d0d9f0;border-radius:8px;cursor:pointer;transition:background .15s;}
+.task-item:hover{background:#e0e8ff;border-color:#1a3fbe;}
+.task-item.done{opacity:.5;}
+.task-check{width:18px;height:18px;border:2px solid #1a3fbe;border-radius:4px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:11px;}
+.task-check.done{background:#0a8a4a;border-color:#0a8a4a;color:#fff;}
+.task-desc{font-size:12px;color:#0f1f5c;line-height:1.5;font-weight:700;}
+
+/* ── MINI-GAME OVERLAY ── */
+#miniGame{position:absolute;inset:0;background:rgba(0,0,0,.88);z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column;}
+#miniGame.active{display:flex;}
+.mg-box{background:#ffffff;border:2.5px solid #1a3fbe;border-radius:16px;padding:26px;max-width:540px;width:92vw;box-shadow:0 8px 36px rgba(26,63,190,0.2);}
+.mg-title{font-family:'Press Start 2P',monospace;font-size:14px;color:#1a3fbe;margin-bottom:8px;text-align:center;}
+.mg-sub{font-size:14px;color:#3d5a9a;text-align:center;margin-bottom:18px;line-height:1.7;font-weight:600;}
+.mg-choices{display:flex;flex-direction:column;gap:8px;}
+.mg-choice{background:#f5f7ff;border:2px solid #c8d8f0;border-radius:10px;padding:14px 16px;cursor:pointer;transition:all .18s;text-align:left;}
+.mg-choice:hover{border-color:#1a3fbe;background:#eef2ff;}
+.mg-choice.correct{border-color:#00d68f;background:rgba(0,214,143,.1);}
+.mg-choice.wrong{border-color:#ff5e5e;background:rgba(255,94,94,.1);}
+.mg-choice-title{font-size:14px;font-weight:800;color:#0f1f5c;margin-bottom:3px;}
+.mg-choice-meta{font-size:12px;color:#6080a0;font-weight:600;}
+.mg-result{border-radius:10px;padding:15px;margin-top:12px;font-size:14px;line-height:1.75;display:none;font-weight:600;}
+.mg-result.good{background:#e8f8f0;border-left:4px solid #0a8a4a;color:#0a6035;}
+.mg-result.bad{background:#fdf0ee;border-left:4px solid #c0392b;color:#8a2020;}
+.mg-result.neutral{background:#fffbee;border-left:4px solid #d4860a;color:#7a4800;}
+.mg-next{width:100%;padding:13px;background:#1a3fbe;color:#ffffff;font-family:'Press Start 2P',monospace;font-size:10px;border:none;border-radius:9px;cursor:pointer;margin-top:14px;display:none;letter-spacing:.5px;}
+.mg-next:hover{background:#142fa0;}
+
+
+
+/* ── STAGE CLEAR ── */
+#stageClear{position:absolute;inset:0;background:rgba(0,0,0,.85);z-index:300;display:none;align-items:center;justify-content:center;flex-direction:column;}
+#stageClear.active{display:flex;}
+.sc-box{background:#ffffff;border:3px solid #1a3fbe;border-radius:20px;padding:34px;text-align:center;max-width:460px;width:90vw;box-shadow:0 8px 36px rgba(26,63,190,0.2);}
+.sc-ico{font-size:3.5rem;margin-bottom:12px;}
+.sc-title{font-family:'Press Start 2P',monospace;font-size:17px;color:#1a3fbe;margin-bottom:10px;}
+.sc-sub{font-size:15px;color:#3d5a9a;line-height:1.75;margin-bottom:20px;font-weight:600;}
+.sc-stats{display:flex;justify-content:center;gap:16px;margin-bottom:20px;flex-wrap:wrap;}
+.sc-stat{background:#f0f4ff;border:1.5px solid #c8d8f0;border-radius:8px;padding:10px 16px;text-align:center;}
+.sc-stat-val{font-family:'Press Start 2P',monospace;font-size:13px;color:#1a3fbe;}
+.sc-stat-lbl{font-size:11px;color:#6080a0;margin-top:4px;font-weight:700;}
+.sc-btn{font-family:'Press Start 2P',monospace;background:#1a3fbe;color:#ffffff;border:none;padding:13px 30px;font-size:11px;border-radius:9px;cursor:pointer;letter-spacing:.5px;transition:all .2s;box-shadow:0 4px 0 #102590;}
+.sc-btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 #102590;background:#142fa0;}
+
+/* ── CONTROLS HINT ── */
+#controls{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-family:'Press Start 2P',monospace;font-size:9px;color:rgba(255,255,255,0.9);pointer-events:none;text-align:center;z-index:50;background:rgba(26,63,190,0.75);padding:6px 16px;border-radius:99px;}
+
+/* ── NOTIFICATION ── */
+#notif{position:absolute;top:65px;left:50%;transform:translateX(-50%);background:rgba(245,197,24,.95);color:#1a1008;font-family:'Press Start 2P',monospace;font-size:8px;padding:8px 16px;border-radius:6px;pointer-events:none;z-index:150;opacity:0;transition:opacity .3s;}
+#notif.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- TITLE SCREEN -->
+<div class="screen active" id="titleScreen">
+  <div class="title-art">☕ BEAN & BREW ☕</div>
+  <div class="title-sub">A CAFÉ BUSINESS ADVENTURE</div>
+  <div style="font-family:'Press Start 2P',monospace;font-size:11px;color:#1a3fbe;margin-bottom:24px;text-align:center;letter-spacing:1px;">CHOOSE YOUR CHARACTER</div>
+  <div class="char-select" id="charSelect"></div>
+  <button class="btn-start" id="startBtn" onclick="showRules()">▶ START GAME</button>
+  <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:#6080c0;margin-top:22px;text-align:center;letter-spacing:1px;">WASD / ARROW KEYS TO MOVE &nbsp;|&nbsp; E TO INTERACT</div>
+</div>
+
+<!-- GAME CANVAS -->
+<canvas id="gameCanvas"></canvas>
+
+<!-- HUD -->
+<div id="hud" style="display:none;">
+  <div class="hud-top">
+    <div class="day-bar-wrap">
+      <div class="hud-lbl" id="dayLbl">DAY 1</div>
+      <div class="day-bar-track"><div class="day-bar-fill" id="dayBarFill" style="width:0%"></div></div>
+      <div class="hud-lbl" id="timeLbl">08:00</div>
+    </div>
+    <div class="hud-stats-row">
+      <div class="hud-stat"><div class="hud-lbl">CASH</div><div class="hud-val" id="hudCash">R0</div></div>
+      <div class="hud-stat"><div class="hud-lbl">STAGE</div><div class="hud-val" id="hudStage">1/5</div></div>
+      <div class="hud-stat"><div class="hud-lbl">REP</div><div class="hud-val" id="hudRep">⭐50</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TASK TOGGLE BUTTON -->
+<button id="taskBtn" onclick="toggleTasks()" style="display:none;
+  position:absolute;top:70px;left:10px;z-index:70;
+  font-family:'Press Start 2P',monospace;font-size:9px;
+  background:#1a3fbe;color:#fff;border:none;
+  border-radius:8px;padding:9px 14px;cursor:pointer;
+  box-shadow:0 3px 10px rgba(26,63,190,0.3);
+  pointer-events:all;letter-spacing:.5px;">
+  📋 TASKS
+</button>
+
+<!-- TASK PANEL -->
+<div id="taskPanel">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+    <div class="task-title" style="margin-bottom:0;">📋 TASKS</div>
+    <button onclick="toggleTasks()" style="background:none;border:none;
+      color:#7a93c8;font-size:1rem;cursor:pointer;font-weight:800;padding:0;">✕</button>
+  </div>
+  <div id="taskList"></div>
+</div>
+
+<!-- DIALOGUE BOX -->
+<div id="dialogBox">
+  <div class="dlg-speaker" id="dlgSpeaker">MENTOR</div>
+  <div class="dlg-text" id="dlgText"></div>
+  <div class="dlg-actions" id="dlgActions"></div>
+</div>
+
+<!-- MINI-GAME OVERLAY -->
+<div id="miniGame">
+  <div class="mg-box">
+    <div class="mg-title" id="mgTitle">BUSINESS CHALLENGE</div>
+    <div class="mg-sub" id="mgSub"></div>
+    <div class="mg-choices" id="mgChoices"></div>
+    <div class="mg-result" id="mgResult"></div>
+    <button class="mg-next" id="mgNext" onclick="closeMiniGame()">CONTINUE →</button>
+  </div>
+</div>
+
+<!-- AI HINT PANEL -->
+<div id="aiPanel">
+  <div class="ai-panel-h">
+    <span class="ai-panel-ico">🤖</span>
+    <span class="ai-panel-title">AI ADVISOR</span>
+    <button class="ai-panel-close" onclick="toggleAI()">✕</button>
+  </div>
+  <div class="ai-panel-body" id="aiBody">
+    <div class="ai-typing"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>
+  </div>
+  <div class="ai-sugg" id="aiSugg"></div>
+  <div class="ai-ask-row">
+    <input class="ai-ask-inp" id="aiInp" placeholder="Ask a question…" onkeydown="if(event.key==='Enter')aiAsk()">
+    <button class="ai-ask-btn" onclick="aiAsk()">ASK</button>
+  </div>
+</div>
+<button id="aiHintBtn" onclick="toggleAI()" title="AI Advisor">🤖</button>
+
+<!-- STAGE CLEAR -->
+<div id="stageClear">
+  <div class="sc-box">
+    <div class="sc-ico" id="scIco">🏆</div>
+    <div class="sc-title" id="scTitle">STAGE COMPLETE!</div>
+    <div class="sc-sub" id="scSub"></div>
+    <div class="sc-stats" id="scStats"></div>
+    <button class="sc-btn" id="scBtn" onclick="nextStage()">NEXT STAGE →</button>
+  </div>
+</div>
+
+<!-- CONTROLS -->
+<div id="controls">WASD/ARROWS: MOVE &nbsp;|&nbsp; E: INTERACT &nbsp;|&nbsp; 🤖: AI HINTS</div>
+
+<!-- NOTIFICATION -->
+<div id="notif" id="notif"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// CANVAS SETUP
+// ═══════════════════════════════════════════════════
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let W, H, TILE = 40;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', () => { resize(); });
+
+// ═══════════════════════════════════════════════════
+// GAME STATE
+// ═══════════════════════════════════════════════════
+let G = {
+  stage: 1, day: 1, hour: 8, minute: 0,
+  cash: 5000, rep: 50,
+  score: 0, tasksCompleted: 0,
+  charId: 0,
+  running: false,
+  totalCustomers: 0, totalRevenue: 0,
+  stageCash: 0, stageCustomers: 0
+};
+
+let player = { x: 12, y: 10, px: 12*40, py: 10*40, dir: 2, moving: false, animFrame: 0, animTimer: 0 };
+let camera = { x: 0, y: 0 };
+let keys = {};
+let particles = [];
+let customers = [];
+let npcs = [];
+let interactables = [];
+let miniGameActive = false;
+let aiOpen = false;
+let aiHistory = [];
+let selectedChar = 0;
+let notifTimer = 0;
+
+// ═══════════════════════════════════════════════════
+// CHARACTERS
+// ═══════════════════════════════════════════════════
+const CHARS = [
+  { name: "THABO", trait: "Finance Whiz\n+20% profit\nbonus", colors: { skin: '#8B5E3C', shirt: '#2563eb', pants: '#1a1a4a', hair: '#1a0800' } },
+  { name: "LERATO", trait: "People Person\n+20% customer\nreputation", colors: { skin: '#6B3A1F', shirt: '#e11d48', pants: '#1a0a20', hair: '#0d0500' } },
+  { name: "SIPHO", trait: "Operations\nExpert\n+15% speed", colors: { skin: '#A0724A', shirt: '#059669', pants: '#0a1a0a', hair: '#0d0500' } },
+  { name: "AMAHLE", trait: "Marketing\nGuru\n+25% reach", colors: { skin: '#7A4A2A', shirt: '#d97706', pants: '#1a1000', hair: '#0d0500' } }
+];
+
+// ═══════════════════════════════════════════════════
+// TILE MAP — 28×20 (café + outdoor area)
+// ═══════════════════════════════════════════════════
+// 0=floor 1=wall 2=counter 3=table 4=chair 5=door
+// 6=window 7=fridge 8=sink 9=oven 10=plant
+// 11=pavement 12=road 13=tree 14=car_h 15=car_v
+const BASE_MAP = [
+//   0   1   2   3   4   5   6   7   8   9  10  11  12  13  14  15  16  17  18  19  20  21  22  23  24  25  26  27
+  [ 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12], // row 0 road
+  [ 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11], // row 1 pavement
+  [ 11, 13,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1, 13, 11], // row 2 top wall
+  [ 11,  0,  1,  6,  6,  0,  0,  6,  6,  0,  0,  6,  6,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  0, 11], // row 3 windows
+  [ 11,  0,  1,  3,  4,  0,  0,  3,  4,  0,  0,  3,  4,  0,  0,  0,  0,  2,  2,  2,  2,  2,  2,  0,  0,  1,  0, 11], // row 4
+  [ 11,  0,  1,  4,  0,  0,  0,  4,  0,  0,  0,  4,  0,  0,  0,  0,  0,  2,  7,  9,  0,  0,  2,  0,  0,  1,  0, 11], // row 5
+  [ 11,  0,  1,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  2,  8,  0,  0,  0,  2,  0,  0,  1,  0, 11], // row 6
+  [ 11,  0,  1,  3,  4,  0,  0,  3,  4,  0,  0,  0,  0,  0,  0,  0,  0,  2,  2,  2,  2,  2,  2,  0,  0,  1,  0, 11], // row 7
+  [ 11,  0,  1,  4,  0,  0,  0,  4,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  0, 11], // row 8
+  [ 11,  0,  1,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  0, 11], // row 9
+  [ 11,  0,  1,  3,  4,  0,  0,  3,  4,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  0, 11], // row 10
+  [ 11,  0,  1,  4,  0,  0,  0,  4,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  0, 11], // row 11
+  [ 11,  0,  1, 10,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  0, 11], // row 12
+  [ 11,  0,  1,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0, 10,  1,  0, 11], // row 13
+  [ 11,  0,  1,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  0, 11], // row 14
+  [ 11,  0,  1,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  0, 11], // row 15
+  [ 11,  0,  1,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  1,  0, 11], // row 16
+  [ 11,  0,  1,  1,  1,  1,  1,  1,  1,  5,  1,  1,  1,  5,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  0, 11], // row 17 bottom wall + 2 doors
+  [ 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11], // row 18 pavement
+  [ 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12], // row 19 road
+];
+
+// Same map for all stages (tasks define what's different per stage)
+const MAPS = [BASE_MAP, BASE_MAP, BASE_MAP, BASE_MAP, BASE_MAP];
+
+function getMap() { return MAPS[Math.min(G.stage - 1, MAPS.length - 1)]; }
+function walkable(tx, ty) {
+  const m = getMap();
+  if (ty < 0 || ty >= m.length || tx < 0 || tx >= m[0].length) return false;
+  const t = m[ty][tx];
+  return t === 0 || t === 5 || t === 11 || t === 1 && (
+    // allow walking through side corridors (col 1 and 26)
+    (tx === 1 || tx === 26)
+  );
+}
+
+// ═══════════════════════════════════════════════════
+// STAGE DEFINITIONS
+// ═══════════════════════════════════════════════════
+const STAGES = [
+  {
+    name: "GRAND OPENING", day: "Day 1", objective: "Open your café and serve your first 5 customers!",
+    tasks: [
+      { id: 'stock', label: 'Buy stock at counter', done: false, x: 23, y: 5 },
+      { id: 'price', label: 'Set menu prices', done: false, x: 23, y: 7 },
+      { id: 'serve', label: 'Serve 5 customers', done: false, x: 9, y: 16 },
+      { id: 'review', label: 'Check daily report', done: false, x: 22, y: 9 }
+    ],
+    challenges: [
+      { id: 'stock', title: 'STOCK YOUR CAFÉ', sub: 'You need to buy coffee beans and supplies. Your budget is R5,000. Which stock level should you start with?', choices: [
+        { t: 'Buy R500 worth', m: 'Minimal risk, but you might run out', outcome: 'good', result: 'Smart! You conserve cash while testing demand. Lesson: Never over-invest in stock on day 1 — validate demand first. You bought R500 of stock.', cash: -500 },
+        { t: 'Buy R2,000 worth', m: 'Balanced approach', outcome: 'good', result: 'Good balance. Enough stock to handle moderate demand without tying up all your cash. Lesson: Working capital management means keeping cash liquid.', cash: -2000 },
+        { t: 'Buy R4,500 worth', m: 'Maximum capacity', outcome: 'bad', result: 'Risky! You\'ve tied up 90% of your cash. If demand is lower than expected, this stock might expire and you\'ll have a cash flow crisis. Lesson: Never lock all capital in inventory.', cash: -4500 }
+      ]},
+      { id: 'price', title: 'SET YOUR MENU PRICES', sub: 'Your coffee costs R8 to make. What price will you charge customers?', choices: [
+        { t: 'R15 per cup', m: 'Budget pricing, high volume', outcome: 'neutral', result: 'Low margin (47%). You\'ll need high volume to be profitable. Cost: R8. Revenue: R15. Gross margin: R7/cup.', cash: 0 },
+        { t: 'R28 per cup', m: 'Mid-range, optimal margin', outcome: 'good', result: 'Smart pricing! Gross margin of R20/cup (71%). Covers rent, wages and overhead while staying competitive. This is the break-even sweet spot.', cash: 0 },
+        { t: 'R55 per cup', m: 'Premium positioning', outcome: 'neutral', result: 'High margin per cup but fewer customers. Premium pricing only works if you have a brand. Lesson: Pricing must match customer perception of value.', cash: 0 }
+      ]},
+      { id: 'serve', title: 'RUSH HOUR CRISIS', sub: 'It\'s 9am and 8 customers just walked in at once! You only have capacity for 5. What do you do?', choices: [
+        { t: 'Ask 3 to wait, serve others first', m: 'Fair, but some may leave', outcome: 'good', result: 'Good call. 5 stayed, 2 waited patiently. 1 left. You earned R140 in revenue. Lesson: Managing throughput is an operations skill.', cash: 140 },
+        { t: 'Serve everyone quickly, cut corners', m: 'Fast but risky for quality', outcome: 'bad', result: 'Served all 8 but quality was poor. 3 left bad reviews. Rep -10. Revenue R224 but reputation hit costs more long-term.', cash: 224, rep: -10 },
+        { t: 'Turn away the extra customers', m: 'Protect quality, lose revenue', outcome: 'neutral', result: 'Served 5 perfectly. 3 turned away were frustrated. Revenue R140. Lesson: Capacity planning prevents these situations.', cash: 140 }
+      ]},
+      { id: 'review', title: 'END OF DAY REPORT', sub: 'Your café made R850 revenue today. Fixed costs were R600 (rent + wages). What does this tell you?', choices: [
+        { t: 'Net profit = R850 - R600 = R250', m: 'Revenue minus costs', outcome: 'good', result: 'Correct! Net profit = Revenue − All Costs. R250 profit on day 1. Monthly at this rate: R7,500. Lesson: Always calculate net profit, not just revenue.', cash: 250 },
+        { t: 'Revenue = profit, we made R850', m: 'All revenue is profit', outcome: 'bad', result: 'Wrong! Revenue is NOT profit. You must subtract all costs: stock (COGS), rent, wages, utilities. Lesson: The #1 beginner mistake is confusing revenue with profit.', cash: 0 },
+        { t: 'We need to check if this is sustainable', m: 'Analyse trends first', outcome: 'neutral', result: 'Good instinct! One day isn\'t enough data. But the formula remains: Profit = Revenue − Costs. R250 today is a good start.', cash: 125 }
+      ]}
+    ],
+    npcDialogue: "Welcome to your café! I'm your business mentor. Walk to each glowing station and press E to interact. Complete all tasks to open your café successfully!",
+    clearTitle: "CAFÉ OPENED! 🎉", clearSub: "You completed Day 1 successfully! You learned about stock management, pricing, and customer service. Keep building your business!"
+  },
+  {
+    name: "GROWING PAINS", day: "Week 2", objective: "Handle your first crisis and hire your first employee",
+    tasks: [
+      { id: 'hire', label: 'Interview staff', done: false, x: 6, y: 12 },
+      { id: 'supplier', label: 'Negotiate supplier', done: false, x: 20, y: 5 },
+      { id: 'marketing', label: 'Marketing campaign', done: false, x: 10, y: 4 },
+      { id: 'loadshed', label: 'Load shedding crisis', done: false, x: 22, y: 11 }
+    ],
+    challenges: [
+      { id: 'hire', title: 'HIRING YOUR FIRST STAFF', sub: 'You need a cashier. Candidate A wants R4,500/mo with experience. Candidate B wants R2,800/mo, no experience. What do you do?', choices: [
+        { t: 'Hire A at R4,500/mo', m: 'Experienced, higher cost', outcome: 'good', result: 'Experienced staff reduces errors, serves faster, improves reputation. Extra R1,700/mo = R20,400/year but higher productivity often justifies it. Rep +5.', cash: 0, rep: 5 },
+        { t: 'Hire B at R2,800/mo', m: 'Budget option, needs training', outcome: 'neutral', result: 'Saves R1,700/mo but training takes time. First 2 weeks slower service, some errors. Lesson: Cheap hires can cost more in lost customers.', cash: 0 },
+        { t: 'Hire both to compare', m: 'Double wage bill risk', outcome: 'bad', result: 'R7,300/mo wages before making a single cup. With R3,500 rent, your fixed costs are R10,800/mo. Lesson: Fixed costs compound — never hire speculatively.', cash: 0 }
+      ]},
+      { id: 'supplier', title: 'SUPPLIER NEGOTIATION', sub: 'Your coffee bean supplier raised prices by 20%. Your COGS just went from R8 to R9.60/cup. What do you do?', choices: [
+        { t: 'Find a new supplier', m: 'Time investment, potential savings', outcome: 'good', result: 'After 3 quotes, you found a supplier at R8.50/cup. Annual saving: R1,820. Lesson: Never be dependent on a single supplier — always have at least 2 options.', cash: 200 },
+        { t: 'Raise your prices by R2', m: 'Pass cost to customers', outcome: 'neutral', result: 'Prices up R2, some customers grumbled but most stayed. Margin restored. Lesson: Small price increases are acceptable if quality stays high. Rep -3.', cash: 0, rep: -3 },
+        { t: 'Absorb the cost, keep prices', m: 'Protect customer base', outcome: 'bad', result: 'Margin drops from 71% to 65%. Monthly impact: R400 less profit. Lesson: Absorbing cost increases is only viable short-term. You need a plan.', cash: -200 }
+      ]},
+      { id: 'marketing', title: 'MARKETING ON A BUDGET', sub: 'You have R500 for marketing. Which approach gets you the most new customers?', choices: [
+        { t: 'Instagram & Facebook ads R500', m: 'Digital reach, trackable', outcome: 'good', result: 'Targeting local area: 15 new customers that week. Cost per customer: R33. Lifetime value per customer: R280. ROI: 750%! Digital marketing wins for local businesses.', cash: 150, rep: 8 },
+        { t: 'Print 500 flyers and distribute', m: 'Traditional, local reach', outcome: 'neutral', result: '4 new customers from flyers. Cost per customer: R125. Lower ROI but builds local brand presence. Lesson: Track every marketing spend\'s return.', cash: 60, rep: 3 },
+        { t: 'Give free coffees to influencers', m: 'Risk-based PR strategy', outcome: 'neutral', result: '1 post reached 3,000 people. 8 new customers. Cost: R224 in stock. Lesson: Influencer marketing is high-variance — great if it works, risky if they don\'t post.', cash: 80, rep: 5 }
+      ]},
+      { id: 'loadshed', title: 'LOAD SHEDDING — STAGE 4', sub: 'Eskom just announced 8 hours of load shedding starting now. Your equipment needs electricity. What\'s your response?', choices: [
+        { t: 'Rent a generator for R600', m: 'Protect full operations', outcome: 'good', result: 'Smart! Business continuity cost R600 but you served all customers. Revenue protected: ~R1,200. Net gain: R600. Lesson: Business continuity planning is essential in SA.', cash: 600, rep: 5 },
+        { t: 'Close early to save costs', m: 'Safe but loses revenue', outcome: 'bad', result: 'Closed 6 hours early. Lost ~R1,200 in revenue. Regular customers went elsewhere — some didn\'t return. Fixed costs (rent) still ran. Lesson: Fixed costs never sleep.', cash: -200, rep: -8 },
+        { t: 'Switch to cold brew only', m: 'Partial ops, no power needed', outcome: 'neutral', result: 'Clever improvisation! Served 60% of normal sales. Revenue R720 vs normal R1,200. Lesson: Adaptability is a key entrepreneur skill.', cash: 400, rep: 2 }
+      ]}
+    ],
+    npcDialogue: "Week 2 brings new challenges! Your business is growing but problems are coming. Walk to each glowing station and make your decisions carefully. Every choice affects your profit!",
+    clearTitle: "SURVIVING WEEK 2! 💪", clearSub: "You handled your first real business challenges! Staff management, supplier negotiation, marketing and load shedding — these are real SA business problems!"
+  },
+  {
+    name: "CASH FLOW CRUNCH", day: "Month 1", objective: "Survive your first cash flow crisis and stay solvent",
+    tasks: [
+      { id: 'cashflow', label: 'Review cash flow', done: false, x: 20, y: 8 },
+      { id: 'debt', label: 'Manage supplier debt', done: false, x: 23, y: 6 },
+      { id: 'revenue', label: 'Boost slow revenue', done: false, x: 6, y: 6 },
+      { id: 'forecast', label: 'Plan next budget', done: false, x: 12, y: 11 }
+    ],
+    challenges: [
+      { id: 'cashflow', title: 'CASH FLOW CRISIS', sub: 'Month-end: Revenue was R18,000 but your bank balance dropped to R2,000. Fixed costs: R12,000. Stock: R4,000. How did this happen?', choices: [
+        { t: 'Revenue R18k − Costs R16k = R2k left', m: 'Cash in bank matches', outcome: 'good', result: 'Exactly right! R18,000 − R12,000 (fixed) − R4,000 (stock) = R2,000. This is a cash flow reality check. Profit was R2,000 — you broke even. Lesson: Low cash ≠ business failure, but it needs management.', cash: 0 },
+        { t: 'Someone stole from the register', m: 'Blame external factors', outcome: 'bad', result: 'Wrong mindset. The numbers balance — this is normal cash flow. Lesson: Entrepreneurs must understand their own financials. Blaming others prevents learning.', cash: 0 },
+        { t: 'I overstocked — tied up cash', m: 'Self-analysis approach', outcome: 'good', result: 'Correct insight! R4,000 in stock is cash sitting on shelves not working. If you\'d bought only R2,500 of stock, you\'d have R3,500 in the bank. Lesson: Inventory management IS cash flow management.', cash: 500 }
+      ]},
+      { id: 'debt', title: 'SUPPLIER DEBT TERMS', sub: 'Your supplier offers: Pay upfront (5% discount) OR pay in 30 days (standard price). You have R2,000 cash. Stock order is R3,000.', choices: [
+        { t: 'Negotiate 30-day payment terms', m: 'Preserve cash flow', outcome: 'good', result: 'Smart! 30-day terms mean you can sell the stock and USE that revenue to pay the supplier. This is trade credit — free short-term financing. Lesson: Managing payment terms is a key cash flow skill.', cash: 0, rep: 3 },
+        { t: 'Take a bank loan to pay upfront', m: 'Get the 5% discount', outcome: 'neutral', result: '5% of R3,000 = R150 saving. But bank loan interest might cost R200+. Net loss. Lesson: Always compare the full cost of financing — not just the face savings.', cash: -150 },
+        { t: 'Can\'t afford stock, close temporarily', m: 'Avoid all debt', outcome: 'bad', result: 'Closing loses more than the stock would cost. 2 days closed = ~R1,800 lost revenue. Lesson: Strategic debt (to buy inventory that generates revenue) is NOT the same as reckless borrowing.', cash: -400 }
+      ]},
+      { id: 'revenue', title: 'SLOW MONDAY BLUES', sub: 'Mondays are dead — only R400 revenue vs R1,200 on weekends. Your fixed costs are R400/day regardless. What do you do?', choices: [
+        { t: 'Monday special: 20% off everything', m: 'Drive more customers', outcome: 'good', result: 'Monday revenue jumped to R900 (20% more customers × 80% price). Net margin lower but beats R400. Lesson: Variable pricing by demand is smart revenue management.', cash: 300, rep: 4 },
+        { t: 'Close Mondays, save on wages', m: 'Reduce operating days', outcome: 'neutral', result: 'Saves R280 in wages but loses R400+ in revenue. Net loss per Monday: R120. Lesson: Only close if revenue < variable costs — fixed costs (rent) run regardless.', cash: 100 },
+        { t: 'Partner with offices for bulk orders', m: 'B2B strategy', outcome: 'good', result: 'Landed a corporate order: 20 coffees every Monday morning. R560/week, predictable. Lesson: B2B revenue is less glamorous but highly predictable and valuable.', cash: 450, rep: 6 }
+      ]},
+      { id: 'forecast', title: 'MONTH 2 BUDGET PLANNING', sub: 'Based on Month 1: Revenue R18k, Fixed costs R12k, Stock R4k. What should your Month 2 target be?', choices: [
+        { t: 'Double revenue to R36k', m: 'Aggressive growth target', outcome: 'bad', result: 'Doubling revenue requires doubling customers OR doubling prices — neither happens overnight. Unrealistic targets lead to bad decisions. Lesson: Growth of 10-20% month-over-month is excellent for early-stage businesses.', cash: 0 },
+        { t: 'Target R20k revenue (+11%)', m: 'Realistic growth', outcome: 'good', result: 'Excellent forecasting! 11% growth means 2 extra customers/day. Achievable without desperate tactics. With same costs: R4,000 profit. Lesson: Compound modest growth — 10% monthly = 214% annual.', cash: 1000, rep: 5 },
+        { t: 'Same as Month 1, no growth plan', m: 'Maintain status quo', outcome: 'neutral', result: 'Stable, but missed opportunities. Businesses that don\'t grow usually shrink as costs rise. Lesson: Build growth into your budget — inflation means maintaining revenue = declining profit.', cash: 0 }
+      ]}
+    ],
+    npcDialogue: "Month 1 complete! Now you face the real challenge — cash flow management. Many profitable businesses go bankrupt because they run out of cash. Navigate carefully!",
+    clearTitle: "MONTH 1 SURVIVED! 📊", clearSub: "You mastered cash flow fundamentals! Understanding the difference between profit and cash is what separates successful entrepreneurs from those who close in year 1."
+  },
+  {
+    name: "SCALING UP", day: "Month 3", objective: "Prepare your business for growth and potential funding",
+    tasks: [
+      { id: 'kpis', label: 'Analyse KPIs', done: false, x: 20, y: 14 },
+      { id: 'funding', label: 'NYDA Funding', done: false, x: 6, y: 15 },
+      { id: 'competitor', label: 'Respond to competitor', done: false, x: 12, y: 6 },
+      { id: 'expansion', label: 'Expansion options', done: false, x: 22, y: 13 }
+    ],
+    challenges: [
+      { id: 'kpis', title: 'YOUR KEY METRICS', sub: 'Month 3 results: Revenue R26k, COGS R9k, Wages R7k, Rent R3.5k, Other R1.5k. What\'s your gross margin?', choices: [
+        { t: 'Gross Margin = (R26k-R9k)/R26k = 65%', m: 'Correct formula', outcome: 'good', result: 'Perfect! Gross margin = (Revenue − COGS) ÷ Revenue. 65% is excellent for a café. Net margin: (R26k−R21k)/R26k = 19%. Lesson: Track gross margin and net margin separately — they tell different stories.', cash: 0, rep: 8 },
+        { t: 'Margin = R26k - R21k = R5k profit', m: 'Absolute profit only', outcome: 'neutral', result: 'You got the profit right (R5k) but margin % matters more for benchmarking. A café at 65% gross margin is healthy. At 35%, it\'s struggling. Percentages let you compare against industry.', cash: 0 },
+        { t: 'Revenue R26k is my margin', m: 'Revenue = margin', outcome: 'bad', result: 'Revenue is NOT margin. Margin is what you keep AFTER paying for goods. At R26k revenue with R9k COGS, your gross is R17k. Then subtract everything else.', cash: 0 }
+      ]},
+      { id: 'funding', title: 'NYDA FUNDING APPLICATION', sub: 'National Youth Development Agency offers grants up to R100,000. You qualify (under 35, registered business). What do you emphasise?', choices: [
+        { t: 'Show 3 months profitable trading records', m: 'Evidence-based application', outcome: 'good', result: 'Strong application! Real financial data showing profitability gives NYDA confidence. Include income statements and bank statements. Applications with data get funded 3× more often.', cash: 0, rep: 10 },
+        { t: 'Describe your passion and vision', m: 'Emotional pitch', outcome: 'bad', result: 'Passion matters but funders need numbers. NYDA sees thousands of passionate entrepreneurs. Lesson: Data beats emotion in funding applications. Back up every claim with evidence.', cash: 0 },
+        { t: 'Show your growth plan and KPIs', m: 'Forward-looking pitch', outcome: 'good', result: 'Excellent! A growth plan WITH historical data and clear KPI targets is a winning formula. Include: current metrics, how funding will be used, projected return.', cash: 500, rep: 8 }
+      ]},
+      { id: 'competitor', title: 'NEW COMPETITOR THREAT', sub: 'A Coffee Franchise opened 200m from you. They have bigger brand, more seats, and ran 20% off for 3 weeks. Your revenue dropped 25%. What\'s your strategy?', choices: [
+        { t: 'Match their prices and promotions', m: 'Price war strategy', outcome: 'bad', result: 'Dangerous! They have a larger marketing budget and corporate backing. Price wars favour the deeper pocket. Your margins will be destroyed. Lesson: Never enter a price war with a better-funded rival.', cash: -300, rep: -5 },
+        { t: 'Double down on community and regulars', m: 'Relationship moat', outcome: 'good', result: 'Your competitive advantage is relationships — something a franchise can\'t replicate. Revenue stabilised at 85% as regulars came back. Lesson: Small businesses win on personal connection, not price.', cash: 200, rep: 12 },
+        { t: 'Specialise in something they don\'t offer', m: 'Niche differentiation', outcome: 'good', result: 'You started offering SA specialty coffees and local pastries. A unique product a franchise can\'t match. Revenue recovered to 110% of pre-competitor levels. Lesson: Niche = defensible position.', cash: 400, rep: 10 }
+      ]},
+      { id: 'expansion', title: 'EXPANSION DECISION', sub: 'Month 3 profit: R5,000. A second location is available at R4,000/mo rent. Should you expand?', choices: [
+        { t: 'Yes — growth is the goal!', m: 'Aggressive expansion', outcome: 'bad', result: 'Too fast! Second location needs R80k setup + R4k/mo rent before earning. Your R5k/mo profit can\'t cover both. Lesson: Premature scaling kills more businesses than competition.', cash: -200 },
+        { t: 'Not yet — build reserves first', m: 'Conservative approach', outcome: 'good', result: 'Wise! Build 6 months of cash reserves for location 1 before expanding. Rule: Don\'t expand until location 1 is self-sustaining and profitable at 30%+ margins.', cash: 500, rep: 5 },
+        { t: 'Seek a partner to share costs', m: 'Partnership model', outcome: 'neutral', result: 'Reduces financial risk but dilutes control. Partnerships need clear legal agreements. Lesson: If expanding with a partner, always have a formal shareholders agreement — even with friends.', cash: 100, rep: 3 }
+      ]}
+    ],
+    npcDialogue: "Month 3! Your business is established. Now it's about scaling intelligently. Understand your metrics, handle competition, and think about where this business is going!",
+    clearTitle: "SCALING SMART! 🚀", clearSub: "You understand KPIs, funding strategy, competition and expansion decisions. These are advanced business skills that most entrepreneurs never master!"
+  },
+  {
+    name: "BUSINESS MASTERY", day: "Month 6", objective: "Build a sustainable business and plan your exit or growth",
+    tasks: [
+      { id: 'valuation', label: 'Business valuation', done: false, x: 20, y: 10 },
+      { id: 'team', label: 'Build your team', done: false, x: 6, y: 10 },
+      { id: 'brand', label: 'Brand story', done: false, x: 12, y: 14 },
+      { id: 'legacy', label: '5-year vision', done: false, x: 22, y: 15 }
+    ],
+    challenges: [
+      { id: 'valuation', title: 'WHAT IS YOUR BUSINESS WORTH?', sub: 'Monthly profit: R8,000. Investor asks: "What\'s your valuation?" How do you calculate it?', choices: [
+        { t: 'Annual profit × 3-5× multiplier', m: 'Earnings multiple method', outcome: 'good', result: 'Correct! Annual profit R96k × 4× multiple = ~R384k valuation. Small café businesses typically sell at 2-4× annual profit. Lesson: Business value = future earnings potential, discounted to today.', cash: 0, rep: 10 },
+        { t: 'Just the equipment value: R50k', m: 'Asset-based only', outcome: 'bad', result: 'Asset value ignores goodwill, customer base, and future earnings — often the most valuable parts. A running café with loyal customers is worth far more than its furniture.', cash: 0 },
+        { t: 'Revenue × 1×: R312k', m: 'Revenue multiple', outcome: 'neutral', result: 'Revenue multiples work for some businesses but cafés are valued on profit, not revenue. With 19% net margin, a revenue multiple overstates value. Lesson: Use the right valuation method for your industry.', cash: 0 }
+      ]},
+      { id: 'team', title: 'DELEGATING OPERATIONS', sub: 'Your café needs a manager so you can focus on growth. Best candidate wants R12,000/mo. Your current margin: R8,000/mo profit. What do you do?', choices: [
+        { t: 'Hire them — buy back your time', m: 'Invest in operations', outcome: 'good', result: 'Strategic hire! A good manager frees you to work ON the business (strategy, expansion, funding) not IN it. If they maintain profitability, the R4k/mo net cost buys your time to build something bigger.', cash: -300, rep: 8 },
+        { t: 'Promote an existing barista', m: 'Internal promotion', outcome: 'neutral', result: 'Cost-effective (R6k extra vs external hire) but they need management training. Short-term service might dip. Lesson: Internal promotions build loyalty but require investment in development.', cash: 0, rep: 5 },
+        { t: 'Keep doing everything myself', m: 'Maintain control', outcome: 'bad', result: 'Owner-operated businesses plateau. You\'re the bottleneck. Lesson: The goal is to build a business that runs without you — that\'s when it becomes truly valuable and scalable.', cash: 100 }
+      ]},
+      { id: 'brand', title: 'YOUR BRAND STORY', sub: 'What makes Bean & Brew special? A journalist asks for your 30-second pitch.', choices: [
+        { t: '"We make great coffee at fair prices"', m: 'Generic positioning', outcome: 'bad', result: 'Every café says this. Generic positioning doesn\'t differentiate. Lesson: Your brand story must answer "Why you, not them?" Price and quality are table stakes — not differentiators.', cash: 0 },
+        { t: '"SA\'s first zero-waste specialty café serving township communities"', m: 'Mission-driven brand', outcome: 'good', result: 'Powerful! Purpose-driven brands attract loyal customers AND media attention. 22% of consumers pay premium for mission-aligned brands. This story is memorable and defensible.', cash: 0, rep: 15 },
+        { t: '"A family business built on my grandmother\'s recipes"', m: 'Heritage story', outcome: 'good', result: 'Authentic heritage brands build deep emotional loyalty. Heritage + quality = premium positioning. Lesson: The best brand stories are true. Authenticity is your moat.', cash: 0, rep: 12 }
+      ]},
+      { id: 'legacy', title: 'THE 5-YEAR VISION', sub: 'You\'ve been profitable for 6 months. What\'s your 5-year plan for Bean & Brew?', choices: [
+        { t: 'Build 5 locations across the province', m: 'Franchise expansion', outcome: 'good', result: 'Ambitious and achievable! 5 locations × R8k/mo = R40k/mo passive income. Requirements: Systemise operations first, then replicate. Build the playbook before scaling.', cash: 1000, rep: 10 },
+        { t: 'Stay single location, maximise quality', m: 'Boutique premium strategy', outcome: 'good', result: 'Equally valid! A highly profitable single location at premium pricing can generate R25k+/mo. Lesson: Not every business should scale — sometimes depth beats breadth.', cash: 800, rep: 8 },
+        { t: 'Sell the business in 5 years', m: 'Exit strategy', outcome: 'good', result: 'Smart thinking! Building to sell is a legitimate strategy. At R8k/mo profit × 4× multiple = R384k today. In 5 years at R20k/mo × 4× = R960k. Lesson: Build something others want to buy.', cash: 500, rep: 7 }
+      ]}
+    ],
+    npcDialogue: "Month 6 — you're a real entrepreneur now! This final stage is about thinking like a business owner, not an employee. Valuation, delegation, brand and legacy. Let's finish strong!",
+    clearTitle: "🏆 BUSINESS MASTER!", clearSub: "You've completed Bean & Brew! You now understand pricing, cash flow, margins, hiring, competition, funding, scaling and brand building. These skills translate to ANY business!"
+  }
+];
+
+// ═══════════════════════════════════════════════════
+// CHARACTER RENDERING (Pixel Art)
+// ═══════════════════════════════════════════════════
+function drawCharSprite(ctx2, c, x, y, dir, frame, scale = 1) {
+  const col = CHARS[c].colors;
+  const s = scale;
+  const px = x, py = y;
+  ctx2.save();
+
+  // shadow
+  ctx2.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx2.beginPath();
+  ctx2.ellipse(px + 8*s, py + 26*s, 6*s, 3*s, 0, 0, Math.PI*2);
+  ctx2.fill();
+
+  // legs
+  const legOffset = frame % 2 === 0 ? 0 : 2;
+  ctx2.fillStyle = col.pants;
+  ctx2.fillRect(px + 4*s, py + 18*s, 4*s, 8*s + (dir===0?-legOffset:legOffset)*s);
+  ctx2.fillRect(px + 9*s, py + 18*s, 4*s, 8*s + (dir===0?legOffset:-legOffset)*s);
+
+  // shoes
+  ctx2.fillStyle = '#2a1a0a';
+  ctx2.fillRect(px + 3*s, py + 24*s, 5*s, 3*s);
+  ctx2.fillRect(px + 9*s, py + 24*s, 5*s, 3*s);
+
+  // body
+  ctx2.fillStyle = col.shirt;
+  ctx2.fillRect(px + 3*s, py + 10*s, 11*s, 10*s);
+
+  // arms
+  const armSwing = frame % 2 === 0 ? -1 : 1;
+  ctx2.fillStyle = col.skin;
+  ctx2.fillRect(px + 0*s, py + 10*s + armSwing*s, 4*s, 7*s);
+  ctx2.fillRect(px + 13*s, py + 10*s - armSwing*s, 4*s, 7*s);
+
+  // neck
+  ctx2.fillStyle = col.skin;
+  ctx2.fillRect(px + 7*s, py + 7*s, 3*s, 4*s);
+
+  // head
+  ctx2.fillStyle = col.skin;
+  ctx2.fillRect(px + 4*s, py + 0*s, 10*s, 9*s);
+
+  // hair
+  ctx2.fillStyle = col.hair;
+  ctx2.fillRect(px + 4*s, py + 0*s, 10*s, 3*s);
+  ctx2.fillRect(px + 3*s, py + 1*s, 2*s, 4*s);
+  ctx2.fillRect(px + 13*s, py + 1*s, 2*s, 4*s);
+
+  // eyes
+  ctx2.fillStyle = '#fff';
+  ctx2.fillRect(px + 6*s, py + 4*s, 2*s, 2*s);
+  ctx2.fillRect(px + 10*s, py + 4*s, 2*s, 2*s);
+  ctx2.fillStyle = '#1a0a00';
+  ctx2.fillRect(px + 7*s, py + 4*s, 1*s, 2*s);
+  ctx2.fillRect(px + 11*s, py + 4*s, 1*s, 2*s);
+
+  // smile
+  ctx2.fillStyle = '#6b2a1a';
+  ctx2.fillRect(px + 6*s, py + 7*s, 1*s, 1*s);
+  ctx2.fillRect(px + 7*s, py + 8*s, 3*s, 1*s);
+  ctx2.fillRect(px + 10*s, py + 7*s, 1*s, 1*s);
+
+  ctx2.restore();
+}
+
+// ═══════════════════════════════════════════════════
+// TITLE SCREEN — Draw characters
+// ═══════════════════════════════════════════════════
+function setupCharSelect() {
+  const container = document.getElementById('charSelect');
+  container.innerHTML = '';
+  CHARS.forEach((ch, i) => {
+    const div = document.createElement('div');
+    div.className = 'char-card' + (i === selectedChar ? ' sel' : '');
+    div.onclick = () => { selectedChar = i; G.charId = i; setupCharSelect(); };
+
+    const cv = document.createElement('canvas');
+    cv.className = 'char-canvas';
+    cv.width = 48; cv.height = 56;
+    const c2 = cv.getContext('2d');
+    c2.imageSmoothingEnabled = false;
+    drawCharSprite(c2, i, 7, 8, 2, 0, 2);
+
+    div.appendChild(cv);
+    div.innerHTML += `<div class="char-name">${ch.name}</div><div class="char-trait">${ch.trait}</div>`;
+    div.querySelector('canvas') || div.prepend(cv);
+    // Re-insert canvas
+    div.innerHTML = '';
+    div.appendChild(cv);
+    const nameEl = document.createElement('div');
+    nameEl.className = 'char-name';
+    nameEl.textContent = ch.name;
+    div.appendChild(nameEl);
+    const traitEl = document.createElement('div');
+    traitEl.className = 'char-trait';
+    traitEl.textContent = ch.trait;
+    div.appendChild(traitEl);
+    container.appendChild(div);
+
+    const c3 = cv.getContext('2d');
+    c3.imageSmoothingEnabled = false;
+    drawCharSprite(c3, i, 7, 8, 2, 0, 2);
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// TILE RENDERING
+// ═══════════════════════════════════════════════════
+const TILE_COLORS = {
+  0: null, // floor (drawn separately)
+  1: '#3d2a1a',
+  2: '#5d3c1a',
+  3: '#6b4a28',
+  4: '#8b6040',
+  5: '#4a7a3a',
+  6: '#7ad4f8',
+  7: '#2a4a6a',
+  8: '#3a6a8a',
+  9: '#8a3a2a',
+  10: '#2a6a2a'
+};
+
+function drawTile(tx, ty) {
+  const map = getMap();
+  const t = map[ty][tx];
+  const wx = tx * TILE - camera.x;
+  const wy = ty * TILE - camera.y;
+
+  // Floor base
+  const isDark = (tx + ty) % 2 === 0;
+  ctx.fillStyle = isDark ? '#f5e8c8' : '#eddba8';
+  ctx.fillRect(wx, wy, TILE, TILE);
+
+  // Floor pattern
+  ctx.strokeStyle = 'rgba(0,0,0,0.05)';
+  ctx.lineWidth = 0.5;
+  ctx.strokeRect(wx + 1, wy + 1, TILE - 2, TILE - 2);
+
+  if (t === 0) return;
+
+  if (t === 1) { // wall
+    ctx.fillStyle = '#3d2a1a';
+    ctx.fillRect(wx, wy, TILE, TILE);
+    ctx.fillStyle = '#4d3a2a';
+    ctx.fillRect(wx, wy, TILE, TILE * 0.4);
+    ctx.fillStyle = '#2d1a0a';
+    ctx.fillRect(wx, wy + TILE * 0.4, TILE, 2);
+    // brick pattern
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    for (let i = 0; i < 3; i++) {
+      const offset = (ty + i) % 2 === 0 ? 0 : TILE / 2;
+      ctx.fillRect(wx + offset, wy + i * (TILE / 3), TILE / 2 - 1, TILE / 3 - 1);
+    }
+  } else if (t === 2) { // counter
+    ctx.fillStyle = '#7a4a1a';
+    ctx.fillRect(wx + 2, wy + 6, TILE - 4, TILE - 8);
+    ctx.fillStyle = '#9a6a3a';
+    ctx.fillRect(wx + 2, wy + 2, TILE - 4, 6);
+    ctx.fillStyle = '#5a3a0a';
+    ctx.fillRect(wx + 2, wy + 8, TILE - 4, 2);
+  } else if (t === 3) { // table
+    ctx.fillStyle = '#8b6040';
+    ctx.fillRect(wx + 6, wy + 6, TILE - 12, TILE - 12);
+    ctx.fillStyle = '#6b4a28';
+    ctx.fillRect(wx + 7, wy + 7, TILE - 14, TILE - 14);
+    // table top highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+    ctx.fillRect(wx + 8, wy + 8, TILE - 20, 3);
+  } else if (t === 4) { // chair
+    ctx.fillStyle = '#c8956a';
+    ctx.fillRect(wx + 8, wy + 10, TILE - 16, TILE - 18);
+    ctx.fillStyle = '#a87550';
+    ctx.fillRect(wx + 8, wy + 8, TILE - 16, 4);
+    // legs
+    ctx.fillStyle = '#6b4a28';
+    [[8,22],[8+TILE-18,22],[8,22],[8+TILE-18,22]].forEach(([lx, ly], i) => {
+      ctx.fillRect(wx + lx, wy + ly, 2, 6);
+    });
+  } else if (t === 5) { // door
+    ctx.fillStyle = '#4a7a3a';
+    ctx.fillRect(wx + 4, wy + 2, TILE - 8, TILE - 4);
+    ctx.fillStyle = '#3a5a2a';
+    ctx.fillRect(wx + 4, wy + 2, 3, TILE - 4);
+    ctx.fillStyle = '#f5c518';
+    ctx.beginPath();
+    ctx.arc(wx + TILE - 9, wy + TILE / 2, 2, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (t === 6) { // window
+    ctx.fillStyle = '#7ad4f8';
+    ctx.fillRect(wx + 4, wy + 4, TILE - 8, TILE - 8);
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.fillRect(wx + 4, wy + 4, TILE - 8, 4);
+    ctx.strokeStyle = '#5ab4d8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(wx + 4, wy + 4, TILE - 8, TILE - 8);
+    ctx.beginPath(); ctx.moveTo(wx + TILE/2, wy + 4); ctx.lineTo(wx + TILE/2, wy + TILE - 4); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(wx + 4, wy + TILE/2); ctx.lineTo(wx + TILE - 4, wy + TILE/2); ctx.stroke();
+  } else if (t === 7) { // fridge
+    ctx.fillStyle = '#2a4a6a';
+    ctx.fillRect(wx + 3, wy + 3, TILE - 6, TILE - 6);
+    ctx.fillStyle = '#1a3a5a';
+    ctx.fillRect(wx + 3, wy + TILE/2, TILE - 6, 2);
+    ctx.fillStyle = '#c8f0ff';
+    ctx.fillRect(wx + 5, wy + 5, TILE - 10, TILE/2 - 6);
+    ctx.fillStyle = 'rgba(200,240,255,0.3)';
+    ctx.fillRect(wx + 5, wy + TILE/2 + 3, TILE - 10, TILE/2 - 8);
+  } else if (t === 8) { // sink
+    ctx.fillStyle = '#3a6a8a';
+    ctx.fillRect(wx + 4, wy + 8, TILE - 8, TILE - 12);
+    ctx.fillStyle = '#a8d8f0';
+    ctx.fillRect(wx + 6, wy + 10, TILE - 12, TILE - 16);
+    ctx.fillStyle = '#888';
+    ctx.fillRect(wx + TILE/2 - 1, wy + 4, 2, 8);
+  } else if (t === 9) { // oven
+    ctx.fillStyle = '#8a3a2a';
+    ctx.fillRect(wx + 3, wy + 3, TILE - 6, TILE - 6);
+    ctx.fillStyle = '#6a1a0a';
+    ctx.fillRect(wx + 5, wy + 5, TILE - 10, TILE - 14);
+    ctx.fillStyle = '#ff6a00';
+    ctx.fillRect(wx + 7, wy + 7, TILE - 14, TILE - 18);
+    ctx.fillStyle = '#ffaa00';
+    ctx.fillRect(wx + 9, wy + 9, TILE - 18, TILE - 22);
+  } else if (t === 10) { // plant
+    ctx.fillStyle = '#5a3a1a';
+    ctx.fillRect(wx + TILE/2 - 3, wy + TILE - 12, 6, 8);
+    ctx.fillStyle = '#2a7a2a';
+    ctx.beginPath();
+    ctx.arc(wx + TILE/2, wy + TILE/2 - 4, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1a6a1a';
+    ctx.beginPath();
+    ctx.arc(wx + TILE/2 - 5, wy + TILE/2, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(wx + TILE/2 + 5, wy + TILE/2, 5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (t === 11) { // pavement / outdoor floor
+    ctx.fillStyle = isDark ? '#c8c0a8' : '#d4cbb8';
+    ctx.fillRect(wx, wy, TILE, TILE);
+    ctx.strokeStyle = 'rgba(0,0,0,0.06)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(wx + 2, wy + 2, TILE - 4, TILE - 4);
+  } else if (t === 12) { // road
+    ctx.fillStyle = '#4a4a5a';
+    ctx.fillRect(wx, wy, TILE, TILE);
+    // road markings
+    if (tx % 4 === 2) {
+      ctx.fillStyle = '#e8e060';
+      ctx.fillRect(wx + TILE/2 - 2, wy + 2, 4, TILE * 0.35);
+      ctx.fillRect(wx + TILE/2 - 2, wy + TILE * 0.65, 4, TILE * 0.35);
+    }
+  } else if (t === 13) { // tree
+    ctx.fillStyle = '#c8c0a8';
+    ctx.fillRect(wx, wy, TILE, TILE);
+    // trunk
+    ctx.fillStyle = '#6b4a1a';
+    ctx.fillRect(wx + TILE/2 - 4, wy + TILE * 0.55, 8, TILE * 0.45);
+    // canopy layers
+    ctx.fillStyle = '#1a7a1a';
+    ctx.beginPath();
+    ctx.arc(wx + TILE/2, wy + TILE * 0.38, TILE * 0.38, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#228b22';
+    ctx.beginPath();
+    ctx.arc(wx + TILE/2 - 4, wy + TILE * 0.3, TILE * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(wx + TILE/2 + 4, wy + TILE * 0.28, TILE * 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2da52d';
+    ctx.beginPath();
+    ctx.arc(wx + TILE/2, wy + TILE * 0.2, TILE * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (t === 14) { // car (horizontal) parked on road
+    ctx.fillStyle = '#4a4a5a';
+    ctx.fillRect(wx, wy, TILE, TILE);
+    const carColors = ['#e03030','#3060e0','#30a030','#e09030','#9030e0'];
+    const cc = carColors[(tx + ty) % carColors.length];
+    // car body
+    ctx.fillStyle = cc;
+    ctx.fillRect(wx + 3, wy + TILE*0.22, TILE - 6, TILE * 0.55);
+    // windshields
+    ctx.fillStyle = 'rgba(180,220,255,0.85)';
+    ctx.fillRect(wx + TILE*0.18, wy + TILE*0.25, TILE*0.26, TILE*0.22);
+    ctx.fillRect(wx + TILE*0.56, wy + TILE*0.25, TILE*0.26, TILE*0.22);
+    // wheels
+    ctx.fillStyle = '#1a1a1a';
+    ctx.beginPath(); ctx.arc(wx + TILE*0.22, wy + TILE*0.72, TILE*0.1, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(wx + TILE*0.78, wy + TILE*0.72, TILE*0.1, 0, Math.PI*2); ctx.fill();
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// INTERACTABLE SPOTS (glowing markers)
+// ═══════════════════════════════════════════════════
+function setupInteractables() {
+  const stage = STAGES[G.stage - 1];
+  interactables = stage.tasks.map(t => ({ ...t, glow: 0 }));
+  // Add 3 permanent learning spots (always on every stage)
+  interactables.push(
+    { id: 'learn_budget',   label: '📚 Budget Lesson',   done: false, x: 5,  y: 9,  glow: 0, isLearn: true },
+    { id: 'learn_invest',   label: '📈 Investing Lesson', done: false, x: 14, y: 9,  glow: 0, isLearn: true },
+    { id: 'learn_bizplan',  label: '🏢 Business Plan',    done: false, x: 21, y: 12, glow: 0, isLearn: true }
+  );
+}
+
+function drawInteractables(dt) {
+  interactables.forEach(ia => {
+    if (ia.done) return;
+    ia.glow = (ia.glow + dt * 2.5) % (Math.PI * 2);
+    const cx = ia.x * TILE - camera.x + TILE / 2;
+    const cy = ia.y * TILE - camera.y + TILE / 2;
+    const pulse = Math.sin(ia.glow);
+
+    // Layer 1 — big outer halo
+    ctx.save();
+    ctx.globalAlpha = 0.18 + pulse * 0.10;
+    const g1 = ctx.createRadialGradient(cx, cy, 0, cx, cy, TILE * 1.4);
+    g1.addColorStop(0, '#ffe066');
+    g1.addColorStop(1, 'transparent');
+    ctx.fillStyle = g1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, TILE * 1.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Layer 2 — bright mid ring
+    ctx.save();
+    ctx.globalAlpha = 0.55 + pulse * 0.28;
+    const g2 = ctx.createRadialGradient(cx, cy, 0, cx, cy, TILE * 0.7);
+    g2.addColorStop(0, '#ffffff');
+    g2.addColorStop(0.35, '#f5c518');
+    g2.addColorStop(1, 'transparent');
+    ctx.fillStyle = g2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, TILE * 0.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Layer 3 — solid gold centre
+    ctx.save();
+    ctx.shadowColor = '#f5c518';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = '#f5c518';
+    ctx.globalAlpha = 0.95;
+    ctx.beginPath();
+    ctx.arc(cx, cy, TILE * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, TILE * 0.09, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // [E] prompt when close
+    const pdx = Math.abs(player.x - ia.x);
+    const pdy = Math.abs(player.y - ia.y);
+    if (pdx <= 1 && pdy <= 1) {
+      const lbl = '[E] INTERACT';
+      ctx.save();
+      ctx.font = 'bold ' + Math.round(TILE * 0.32) + 'px Nunito';
+      const tw = ctx.measureText(lbl).width;
+      const bx = cx - tw / 2 - 10;
+      const by = cy - TILE * 0.72;
+      ctx.fillStyle = 'rgba(0,0,0,0.82)';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, tw + 20, TILE * 0.42, 6);
+      ctx.fill();
+      ctx.fillStyle = '#f5c518';
+      ctx.textAlign = 'center';
+      ctx.fillText(lbl, cx, by + TILE * 0.32);
+      ctx.textAlign = 'left';
+      ctx.restore();
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// SIMPLE NPC CUSTOMERS
+// ═══════════════════════════════════════════════════
+const CUSTOMER_COLORS = [
+  { skin: '#8B5E3C', shirt: '#e11d48', pants: '#1a1a4a', hair: '#0d0500' },
+  { skin: '#6B3A1F', shirt: '#059669', pants: '#0a1a0a', hair: '#1a0800' },
+  { skin: '#A0724A', shirt: '#7c3aed', pants: '#1a0a20', hair: '#0d0500' },
+  { skin: '#7A4A2A', shirt: '#d97706', pants: '#1a1000', hair: '#0d0500' }
+];
+
+function spawnCustomers() {
+  customers = [];
+  const count = 3 + G.stage;
+  for (let i = 0; i < count; i++) {
+    customers.push({
+      x: 3 + Math.random() * 10, y: 4 + Math.random() * 8,
+      px: 0, py: 0,
+      tx: 3 + Math.random() * 10, ty: 4 + Math.random() * 8,
+      frame: 0, frameTimer: 0, dir: 2,
+      colorIdx: i % CUSTOMER_COLORS.length,
+      waitTimer: Math.random() * 180
+    });
+  }
+  customers.forEach(c => { c.px = c.x * TILE; c.py = c.y * TILE; });
+}
+
+function updateCustomers(dt) {
+  customers.forEach(c => {
+    c.waitTimer -= dt * 60;
+    if (c.waitTimer <= 0) {
+      const newTx = 3 + Math.floor(Math.random() * 10);
+      const newTy = 4 + Math.floor(Math.random() * 8);
+      if (walkable(newTx, newTy)) { c.tx = newTx; c.ty = newTy; }
+      c.waitTimer = 60 + Math.random() * 120;
+    }
+    const dx = c.tx * TILE - c.px, dy = c.ty * TILE - c.py;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist > 2) {
+      const spd = 0.8;
+      c.px += (dx / dist) * spd;
+      c.py += (dy / dist) * spd;
+      c.x = c.px / TILE; c.y = c.py / TILE;
+      c.frameTimer += dt * 60;
+      if (c.frameTimer > 12) { c.frame = (c.frame + 1) % 4; c.frameTimer = 0; }
+    }
+  });
+}
+
+function drawCustomers() {
+  customers.forEach(c => {
+    const wx = c.px - camera.x;
+    const wy = c.py - camera.y;
+    if (wx < -40 || wx > W + 40 || wy < -40 || wy > H + 40) return;
+    const col = CUSTOMER_COLORS[c.colorIdx];
+    ctx.save();
+    // mini character
+    ctx.scale(0.7, 0.7);
+    drawCharSprite(ctx, c.colorIdx % CHARS.length, (wx + camera.x - camera.x * 0.3) / 0.7, (wy + camera.y - camera.y * 0.3) / 0.7, c.dir, c.frame, 1);
+    ctx.restore();
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// PARTICLES
+// ═══════════════════════════════════════════════════
+function spawnParticle(wx, wy, color = '#f5c518', text = null) {
+  particles.push({ wx, wy, vy: -1.5, alpha: 1, color, text, life: 1 });
+}
+
+function updateParticles(dt) {
+  particles = particles.filter(p => p.alpha > 0);
+  particles.forEach(p => { p.wy += p.vy; p.alpha -= dt * 1.2; p.vy *= 0.98; });
+}
+
+function drawParticles() {
+  particles.forEach(p => {
+    ctx.save();
+    ctx.globalAlpha = p.alpha;
+    if (p.text) {
+      ctx.font = 'bold 14px Nunito';
+      ctx.fillStyle = p.color;
+      ctx.textAlign = 'center';
+      ctx.fillText(p.text, p.wx, p.wy);
+      ctx.textAlign = 'left';
+    } else {
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.wx, p.wy, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// HUD UPDATE
+// ═══════════════════════════════════════════════════
+function updateHUD() {
+  document.getElementById('hudCash').textContent = 'R' + Math.round(G.cash).toLocaleString('en-ZA');
+  // Update biz name if passed from BizWise
+  const bizNameEl = document.querySelector('.tb-bizname');
+  if (bizNameEl && G.bizName) bizNameEl.textContent = G.bizName;
+  document.getElementById('hudStage').textContent = G.stage + '/5';
+  document.getElementById('hudRep').textContent = '⭐' + Math.round(G.rep);
+  document.getElementById('dayLbl').textContent = 'DAY ' + G.day;
+  const progress = (G.hour - 8) / 12;
+  document.getElementById('dayBarFill').style.width = Math.min(100, progress * 100) + '%';
+  const h = String(Math.floor(G.hour)).padStart(2, '0');
+  const m = String(Math.floor(G.minute)).padStart(2, '0');
+  document.getElementById('timeLbl').textContent = h + ':' + m;
+}
+
+function updateTasks() {
+  const stage = STAGES[G.stage - 1];
+  const el = document.getElementById('taskList');
+  el.innerHTML = stage.tasks.map(t => `
+    <div class="task-item ${t.done ? 'done' : ''}">
+      <div class="task-check ${t.done ? 'done' : ''}">${t.done ? '✓' : ''}</div>
+      <div class="task-desc">${t.label}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// DIALOGUE SYSTEM
+// ═══════════════════════════════════════════════════
+function showDialogue(speaker, text, actions = []) {
+  const box = document.getElementById('dialogBox');
+  document.getElementById('dlgSpeaker').textContent = speaker;
+  document.getElementById('dlgText').textContent = text;
+  const actEl = document.getElementById('dlgActions');
+  actEl.innerHTML = '';
+  actions.forEach(a => {
+    const btn = document.createElement('button');
+    btn.className = 'dlg-btn' + (a.secondary ? ' sec' : '');
+    btn.textContent = a.label;
+    btn.onclick = () => { hideDialogue(); if (a.fn) a.fn(); };
+    actEl.appendChild(btn);
+  });
+  box.style.display = 'block';
+}
+
+function hideDialogue() {
+  document.getElementById('dialogBox').style.display = 'none';
+}
+
+function toggleTasks() {
+  const panel = document.getElementById('taskPanel');
+  const btn = document.getElementById('taskBtn');
+  const isOpen = panel.style.display === 'block';
+  panel.style.display = isOpen ? 'none' : 'block';
+  btn.textContent = isOpen ? '📋 TASKS' : '✕ CLOSE';
+  btn.style.background = isOpen ? '#1a3fbe' : '#c0392b';
+}
+
+// ═══════════════════════════════════════════════════
+// MINI-GAME
+// ═══════════════════════════════════════════════════
+const LEARN_CHALLENGES = {
+  learn_budget: {
+    title: '📚 WHAT IS A BUDGET?', 
+    sub: 'A budget is a plan for your money. It tells every rand where to go before the month starts. Which statement about budgets is TRUE?',
+    choices: [
+      { t: 'A budget restricts your spending so you can\'t have fun', m: 'Common misconception', outcome: 'bad', result: '❌ Wrong! A budget does NOT stop you from spending — it PLANS your spending. You can still allocate money for entertainment. A budget just makes sure you can afford it. Without a budget, you overspend without realising.', cash: 0 },
+      { t: 'Income − Expenses = Savings. Always spend less than you earn.', m: 'The golden rule', outcome: 'good', result: '✅ Correct! This is the foundation of all personal finance. Income − Expenses = Surplus (your savings). If your expenses exceed income, you create debt. The budget\'s job is to make sure this formula stays positive every month.', cash: 100 },
+      { t: 'Budgets are only for poor people or businesses in trouble', m: 'Wealth mindset misconception', outcome: 'bad', result: '❌ Wrong! The wealthiest people on earth budget obsessively. Warren Buffett, who is worth $100+ billion, famously lives on a strict personal budget. Budgeting is how wealth is BUILT — not a sign of struggling.', cash: 0 },
+    ]
+  },
+  learn_invest: {
+    title: '📈 INVESTING YOUR PROFIT',
+    sub: 'Your café made R5,000 profit last month. Investing means putting money to work so it earns MORE money. What is the BEST first investment for a small SA business owner?',
+    choices: [
+      { t: 'Spend it all on a new car to look successful', m: 'Lifestyle upgrade', outcome: 'bad', result: '❌ A car is a LIABILITY not an investment. It loses value every day. Lesson: Assets PUT money in your pocket. Liabilities TAKE money out. A car is a liability unless it directly generates income for your business.', cash: 0 },
+      { t: 'Put R2,500 back into the business + R2,500 into a savings account', m: 'Split strategy', outcome: 'good', result: '✅ Smart! Reinvesting in your business grows revenue. Saving builds your emergency fund. This 50/50 split is called "pay yourself first." Lesson: Every rand of profit should be split between growth, security, and reward — in that order.', cash: 150, rep: 5 },
+      { t: 'Immediately buy JSE stocks with everything', m: 'All-in investment', outcome: 'neutral', result: '💡 Investing in JSE stocks is great long-term — but only AFTER you have 3-6 months of business expenses saved as a buffer. Lesson: Build your emergency fund first. Never invest money your business might urgently need.', cash: 50 },
+    ]
+  },
+  learn_bizplan: {
+    title: '🏢 YOUR BUSINESS PLAN',
+    sub: 'A business plan is a written document describing your business goals and HOW you will achieve them. Why does a business plan matter?',
+    choices: [
+      { t: 'It\'s only needed to apply for a bank loan', m: 'Narrow view', outcome: 'neutral', result: '💡 Partly true — banks DO require business plans. But that\'s not the main reason. A business plan is YOUR roadmap. It forces you to think through every aspect: revenue, costs, competition, risks. Businesses with written plans grow 30% faster.', cash: 50 },
+      { t: 'It forces you to think through revenue, costs, competition and risks', m: 'Strategic thinking', outcome: 'good', result: '✅ Exactly! Writing a business plan makes you ask hard questions BEFORE spending money: Who are my customers? What are my costs? Who is my competition? What if sales are slow? These questions catch fatal flaws early — before they cost you everything.', cash: 100, rep: 5 },
+      { t: 'Business plans are outdated — just start and figure it out', m: 'Move fast mindset', outcome: 'bad', result: '❌ "Figure it out" is how 80% of SA small businesses fail in year 1. Even a 1-page plan — with your revenue target, monthly costs, and break-even number — dramatically improves survival. Lesson: Fail on paper first, not in real life.', cash: 0 },
+    ]
+  }
+};
+
+function openMiniGame(challengeId) {
+  // Check learning challenges first
+  if (LEARN_CHALLENGES[challengeId]) {
+    const challenge = LEARN_CHALLENGES[challengeId];
+    miniGameActive = true;
+    document.getElementById('miniGame').classList.add('active');
+    document.getElementById('mgTitle').textContent = challenge.title;
+    document.getElementById('mgSub').textContent = challenge.sub;
+    const mgResult = document.getElementById('mgResult');
+    mgResult.style.display = 'none';
+    document.getElementById('mgNext').style.display = 'none';
+    const choicesEl = document.getElementById('mgChoices');
+    choicesEl.innerHTML = challenge.choices.map((ch, i) =>
+      `<div class="mg-choice" id="mgc${i}" onclick="chooseMG(${i}, '${challengeId}')">
+        <div class="mg-choice-title">${ch.t}</div>
+        <div class="mg-choice-meta">${ch.m}</div>
+      </div>`).join('');
+    return;
+  }
+  const stage = STAGES[G.stage - 1];
+  const challenge = stage.challenges.find(c => c.id === challengeId);
+  if (!challenge) return;
+  miniGameActive = true;
+  document.getElementById('miniGame').classList.add('active');
+  document.getElementById('mgTitle').textContent = challenge.title;
+  document.getElementById('mgSub').textContent = challenge.sub;
+  const mgResult = document.getElementById('mgResult');
+  mgResult.style.display = 'none';
+  document.getElementById('mgNext').style.display = 'none';
+
+  const choicesEl = document.getElementById('mgChoices');
+  choicesEl.innerHTML = challenge.choices.map((ch, i) => `
+    <div class="mg-choice" id="mgc${i}" onclick="chooseMG(${i}, '${challengeId}')">
+      <div class="mg-choice-title">${ch.t}</div>
+      <div class="mg-choice-meta">${ch.m}</div>
+    </div>`).join('');
+}
+
+function chooseMG(idx, challengeId) {
+  const stage = STAGES[G.stage - 1];
+  const challenge = LEARN_CHALLENGES[challengeId] || stage.challenges.find(c => c.id === challengeId);
+  const choice = challenge.choices[idx];
+
+  // Lock choices
+  document.querySelectorAll('.mg-choice').forEach((el, i) => {
+    el.style.pointerEvents = 'none';
+    if (i === idx) el.classList.add(choice.outcome === 'good' ? 'correct' : choice.outcome === 'bad' ? 'wrong' : 'correct');
+  });
+
+  // Apply effects
+  if (choice.cash) G.cash += choice.cash;
+  if (choice.rep) G.rep = Math.max(0, Math.min(100, G.rep + choice.rep));
+
+  // Show result
+  const mgResult = document.getElementById('mgResult');
+  const icon = { good: '✅', bad: '❌', neutral: '💡' }[choice.outcome];
+  mgResult.className = 'mg-result ' + (choice.outcome === 'good' ? 'good' : choice.outcome === 'bad' ? 'bad' : 'neutral');
+  mgResult.innerHTML = `<strong>${icon} ${choice.outcome === 'good' ? 'Great Decision!' : choice.outcome === 'bad' ? 'Tough Lesson!' : 'Interesting Choice!'}</strong><br><br>${choice.result}`;
+  if (choice.cash) mgResult.innerHTML += `<br><br><strong>${choice.cash >= 0 ? '💰 +R' + Math.abs(choice.cash) : '💸 -R' + Math.abs(choice.cash)}</strong> applied to your balance.`;
+  mgResult.style.display = 'block';
+  document.getElementById('mgNext').style.display = 'block';
+
+  // Mark task done (skip for learning spots — always replayable)
+  const task = stage.tasks.find(t => t.id === challengeId);
+  const learnSpot = interactables.find(ia => ia.id === challengeId && ia.isLearn);
+  if (task) task.done = true;
+  if (learnSpot) { learnSpot.done = false; } // learning spots stay active
+  G.tasksCompleted++;
+  updateTasks();
+  updateHUD();
+
+  // Spawn particles
+  spawnParticle(W / 2, H / 2, choice.outcome === 'good' ? '#00d68f' : '#ff5e5e', choice.outcome === 'good' ? '+XP' : 'Try Again!');
+
+  // AI auto-hint after bad choice
+  if (choice.outcome === 'bad') {
+    setTimeout(() => aiAutoHint('I just made the wrong choice: ' + choice.t + '. Can you explain why it was wrong and what I should have done?'), 1200);
+  }
+}
+
+function closeMiniGame() {
+  miniGameActive = false;
+  document.getElementById('miniGame').classList.remove('active');
+  // Check if all tasks done
+  const stage = STAGES[G.stage - 1];
+  const allDone = stage.tasks.every(t => t.done);
+  if (allDone) {
+    setTimeout(() => showStageClear(), 800);
+  }
+  notify('+Experience! Keep going!');
+}
+
+// ═══════════════════════════════════════════════════
+// INTERACTION
+// ═══════════════════════════════════════════════════
+function tryInteract() {
+  const stage = STAGES[G.stage - 1];
+  for (const ia of interactables) {
+    if (ia.done) continue;
+    const dx = Math.abs(player.x - ia.x), dy = Math.abs(player.y - ia.y);
+    if (dx <= 1 && dy <= 1) {
+      openMiniGame(ia.id);
+      return;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// STAGE CLEAR & PROGRESSION
+// ═══════════════════════════════════════════════════
+function showStageClear() {
+  const stage = STAGES[G.stage - 1];
+  document.getElementById('scIco').textContent = G.stage === 5 ? '🏆' : '🎉';
+  document.getElementById('scTitle').textContent = stage.clearTitle;
+  document.getElementById('scSub').textContent = stage.clearSub;
+  document.getElementById('scStats').innerHTML = `
+    <div class="sc-stat"><div class="sc-stat-val">R${Math.round(G.cash).toLocaleString()}</div><div class="sc-stat-lbl">CASH</div></div>
+    <div class="sc-stat"><div class="sc-stat-val">${Math.round(G.rep)}</div><div class="sc-stat-lbl">REPUTATION</div></div>
+    <div class="sc-stat"><div class="sc-stat-val">${G.tasksCompleted}</div><div class="sc-stat-lbl">TASKS DONE</div></div>`;
+  document.getElementById('scBtn').textContent = G.stage >= 5 ? '🏆 VIEW RESULTS' : 'NEXT STAGE →';
+  document.getElementById('stageClear').classList.add('active');
+  aiAutoHint('I just completed stage ' + G.stage + ': ' + stage.name + '. Can you summarise the key business lessons from this stage?');
+}
+
+function nextStage() {
+  document.getElementById('stageClear').classList.remove('active');
+  if (G.stage >= 5) { showFinalResults(); return; }
+  G.stage++;
+  G.day += 7 * G.stage;
+  G.hour = 8;
+  setupInteractables();
+  updateTasks();
+  updateHUD();
+  spawnCustomers();
+  const stage = STAGES[G.stage - 1];
+  document.getElementById('hudStage').textContent = G.stage + '/5';
+  showDialogue('MENTOR', stage.npcDialogue, [
+    { label: 'LET\'S GO! →', fn: hideDialogue },
+    { label: 'GET AI HINT', secondary: true, fn: () => { toggleAI(); aiAutoHint('What should I focus on in stage ' + G.stage + ': ' + stage.name + '?'); } }
+  ]);
+}
+
+function showFinalResults() {
+  const grade = G.cash > 15000 ? 'A+' : G.cash > 10000 ? 'A' : G.cash > 7000 ? 'B' : G.cash > 4000 ? 'C' : 'D';
+  // Notify BizWise system of game result
+  if (typeof window.bizwiseGameComplete === 'function') {
+    window.bizwiseGameComplete({ cash: G.cash, grade, startCash: G.startCash });
+  }
+  document.getElementById('stageClear').classList.add('active');
+  document.getElementById('scIco').textContent = '🏆';
+  document.getElementById('scTitle').textContent = 'GAME COMPLETE!';
+  document.getElementById('scSub').innerHTML = `You ran Bean & Brew through all 5 stages!<br>You mastered: pricing, cash flow, hiring, competition, funding, scaling and brand building.<br><br>Grade: <strong>${grade}</strong> — Final Cash: R${Math.round(G.cash).toLocaleString()}`;
+  document.getElementById('scStats').innerHTML = `
+    <div class="sc-stat"><div class="sc-stat-val">R${Math.round(G.cash).toLocaleString()}</div><div class="sc-stat-lbl">FINAL CASH</div></div>
+    <div class="sc-stat"><div class="sc-stat-val">${grade}</div><div class="sc-stat-lbl">GRADE</div></div>
+    <div class="sc-stat"><div class="sc-stat-val">${G.tasksCompleted}</div><div class="sc-stat-lbl">TASKS</div></div>`;
+  document.getElementById('scBtn').textContent = '↩ PLAY AGAIN';
+  document.getElementById('scBtn').onclick = () => { location.reload(); };
+}
+
+// ═══════════════════════════════════════════════════
+// AI ADVISOR
+// ═══════════════════════════════════════════════════
+let aiLoading = false;
+
+function toggleAI() {
+  aiOpen = !aiOpen;
+  document.getElementById('aiPanel').style.display = aiOpen ? 'block' : 'none';
+  if (aiOpen && document.getElementById('aiBody').querySelector('.ai-typing')) {
+    const stage = STAGES[G.stage - 1];
+    aiAutoHint('I\'m on Stage ' + G.stage + ': ' + stage.name + '. Give me a brief hint on what to focus on.');
+  }
+}
+
+function aiAsk() {
+  const inp = document.getElementById('aiInp');
+  const q = inp.value.trim();
+  if (!q || aiLoading) return;
+  inp.value = '';
+  aiAutoHint(q);
+}
+
+async function aiAutoHint(question) {
+  if (aiLoading) return;
+  aiLoading = true;
+  if (!aiOpen) { aiOpen = true; document.getElementById('aiPanel').style.display = 'block'; }
+  const body = document.getElementById('aiBody');
+  body.innerHTML = '<div class="ai-typing"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div></div>';
+
+  const stage = STAGES[Math.min(G.stage - 1, STAGES.length - 1)];
+  const systemPrompt = `You are a friendly game guide and business mentor in a top-down 2D café business game called "Bean & Brew". The player is on Stage ${G.stage}/5: "${stage.name}". Their cash: R${Math.round(G.cash)}, reputation: ${Math.round(G.rep)}/100. Give concise, actionable hints in 2-3 sentences max. Use game language (stages, tasks, interact, walk to). Be encouraging but educational about real SA business concepts.`;
+
+  try {
+    const messages = [...aiHistory.slice(-6), { role: 'user', content: question }];
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 150, system: systemPrompt, messages })
+    });
+    const d = await resp.json();
+    const reply = d.content?.map(c => c.text || '').join('') || 'Keep exploring the café and interact with the glowing spots!';
+    body.innerHTML = `<div style="font-size:12px;color:#c4b5fd;line-height:1.7;">${reply.replace(/\n/g, '<br>')}</div>`;
+    aiHistory.push({ role: 'user', content: question }, { role: 'assistant', content: reply });
+  } catch {
+    body.innerHTML = `<div style="font-size:12px;color:#c4b5fd;line-height:1.7;">Walk to the glowing golden spots and press <strong>[E]</strong> to interact! Complete all tasks in the task panel to advance the stage. 💡</div>`;
+  }
+  aiLoading = false;
+  updateAISugg();
+}
+
+function updateAISugg() {
+  const suggs = ['What is gross margin?', 'How do I avoid bankruptcy?', 'What is cash flow?', 'Pricing strategy tips', 'How to hire well?'];
+  document.getElementById('aiSugg').innerHTML = suggs.map(s =>
+    `<button class="ai-sugg-btn" onclick="aiAutoHint('${s}')">${s}</button>`).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// NOTIFICATION
+// ═══════════════════════════════════════════════════
+function notify(msg) {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ═══════════════════════════════════════════════════
+// GAME LOOP
+// ═══════════════════════════════════════════════════
+let lastTime = 0;
+let moveAccum = { x: 0, y: 0 };
+const MOVE_SPEED = 2.8;
+
+function gameLoop(ts) {
+  if (!G.running) { requestAnimationFrame(gameLoop); return; }
+  const dt = Math.min((ts - lastTime) / 1000, 0.05);
+  lastTime = ts;
+
+  // Time progression
+  if (!miniGameActive) {
+    G.minute += dt * 4;
+    if (G.minute >= 60) { G.minute -= 60; G.hour++; }
+    if (G.hour >= 20) { G.hour = 8; G.minute = 0; G.day++; }
+  }
+
+  // Player movement
+  if (!miniGameActive) {
+    let dx = 0, dy = 0;
+    if (keys['ArrowLeft'] || keys['a'] || keys['A']) dx = -1;
+    if (keys['ArrowRight'] || keys['d'] || keys['D']) dx = 1;
+    if (keys['ArrowUp'] || keys['w'] || keys['W']) dy = -1;
+    if (keys['ArrowDown'] || keys['s'] || keys['S']) dy = 1;
+
+    if (dx !== 0 || dy !== 0) {
+      player.moving = true;
+      const speed = MOVE_SPEED;
+      const nx = player.px + dx * speed;
+      const ny = player.py + dy * speed;
+      const ntx = Math.round(nx / TILE);
+      const nty = Math.round(ny / TILE);
+      if (walkable(ntx, Math.round(player.py / TILE))) player.px = nx;
+      if (walkable(Math.round(player.px / TILE), nty)) player.py = ny;
+      player.x = player.px / TILE;
+      player.y = player.py / TILE;
+
+      if (dx < 0) player.dir = 3;
+      else if (dx > 0) player.dir = 1;
+      else if (dy < 0) player.dir = 0;
+      else player.dir = 2;
+
+      player.animTimer += dt * 60;
+      if (player.animTimer > 8) { player.animFrame = (player.animFrame + 1) % 4; player.animTimer = 0; }
+    } else {
+      player.moving = false;
+    }
+  }
+
+  // Camera follows player smoothly
+  const targetCX = player.px - W / 2 + TILE / 2;
+  const targetCY = player.py - H / 2 + TILE / 2;
+  camera.x += (targetCX - camera.x) * 0.1;
+  camera.y += (targetCY - camera.y) * 0.1;
+  camera.x = Math.max(0, Math.min(camera.x, Math.max(0, getMap()[0].length * TILE - W)));
+  camera.y = Math.max(0, Math.min(camera.y, Math.max(0, getMap().length * TILE - H)));
+
+  updateCustomers(dt);
+  updateParticles(dt);
+
+  // DRAW
+  // Background
+  ctx.fillStyle = '#1a1008';
+  ctx.fillRect(0, 0, W, H);
+
+  // Tiles
+  const map = getMap();
+  const startTX = Math.max(0, Math.floor(camera.x / TILE) - 1);
+  const startTY = Math.max(0, Math.floor(camera.y / TILE) - 1);
+  const endTX = Math.min(map[0].length, startTX + Math.ceil(W / TILE) + 2);
+  const endTY = Math.min(map.length, startTY + Math.ceil(H / TILE) + 2);
+  for (let ty = startTY; ty < endTY; ty++) {
+    for (let tx = startTX; tx < endTX; tx++) {
+      drawTile(tx, ty);
+    }
+  }
+
+  // Interactables
+  drawInteractables(dt);
+
+  // Customers (sorted by Y for depth)
+  const allSprites = [...customers.map(c => ({ type: 'customer', obj: c, sy: c.py })),
+                       { type: 'player', obj: player, sy: player.py }];
+  allSprites.sort((a, b) => a.sy - b.sy);
+
+  allSprites.forEach(sprite => {
+    if (sprite.type === 'player') {
+      const wx = player.px - camera.x;
+      const wy = player.py - camera.y;
+      drawCharSprite(ctx, G.charId, wx, wy, player.dir, player.animFrame, 1);
+    } else {
+      const c = sprite.obj;
+      const wx = c.px - camera.x;
+      const wy = c.py - camera.y;
+      if (wx > -50 && wx < W + 50 && wy > -50 && wy < H + 50) {
+        ctx.save();
+        ctx.translate(wx + TILE * 0.35, wy + TILE * 0.35);
+        ctx.scale(0.65, 0.65);
+        drawCharSprite(ctx, c.colorIdx % CHARS.length, 0, 0, c.dir, c.frame, 1);
+        ctx.restore();
+      }
+    }
+  });
+
+  // Particles
+  drawParticles();
+
+  // Draw parked cars on road tiles (rows 0 and 19)
+  const carData = [
+    {tx:4,  ty:0,  color:'#e03030'}, {tx:8,  ty:0,  color:'#3060e0'},
+    {tx:15, ty:0,  color:'#30a030'}, {tx:20, ty:0,  color:'#e09030'},
+    {tx:4,  ty:19, color:'#9030e0'}, {tx:10, ty:19, color:'#e03030'},
+    {tx:17, ty:19, color:'#3060e0'}, {tx:22, ty:19, color:'#30a030'},
+  ];
+  carData.forEach(cd => {
+    const cwx = cd.tx * TILE - camera.x;
+    const cwy = cd.ty * TILE - camera.y;
+    if (cwx < -TILE*2 || cwx > W+TILE || cwy < -TILE*2 || cwy > H+TILE) return;
+    ctx.fillStyle = '#4a4a5a';
+    ctx.fillRect(cwx, cwy, TILE, TILE);
+    ctx.fillStyle = cd.color;
+    ctx.fillRect(cwx+3, cwy+TILE*0.22, TILE-6, TILE*0.55);
+    ctx.fillStyle = 'rgba(180,220,255,0.85)';
+    ctx.fillRect(cwx+TILE*0.18, cwy+TILE*0.25, TILE*0.26, TILE*0.22);
+    ctx.fillRect(cwx+TILE*0.56, cwy+TILE*0.25, TILE*0.26, TILE*0.22);
+    ctx.fillStyle = '#1a1a1a';
+    ctx.beginPath(); ctx.arc(cwx+TILE*0.22, cwy+TILE*0.72, TILE*0.1, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cwx+TILE*0.78, cwy+TILE*0.72, TILE*0.1, 0, Math.PI*2); ctx.fill();
+  });
+
+  // Ambient light overlay
+  ctx.save();
+  const radGrad = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, Math.max(W, H) * 0.8);
+  radGrad.addColorStop(0, 'rgba(255,200,100,0)');
+  radGrad.addColorStop(1, 'rgba(0,0,0,0.3)');
+  ctx.fillStyle = radGrad;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+
+  updateHUD();
+
+  requestAnimationFrame(gameLoop);
+}
+
+// ═══════════════════════════════════════════════════
+// INPUT
+// ═══════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  keys[e.key] = true;
+  if (e.key === 'e' || e.key === 'E') {
+    if (!miniGameActive) tryInteract();
+  }
+  if (e.key === 'Escape') { hideDialogue(); }
+});
+document.addEventListener('keyup', e => { keys[e.key] = false; });
+
+// Touch controls
+let touchStart = null;
+canvas.addEventListener('touchstart', e => { touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY }; e.preventDefault(); }, { passive: false });
+canvas.addEventListener('touchmove', e => {
+  if (!touchStart) return;
+  const dx = e.touches[0].clientX - touchStart.x;
+  const dy = e.touches[0].clientY - touchStart.y;
+  keys['ArrowLeft'] = dx < -15;
+  keys['ArrowRight'] = dx > 15;
+  keys['ArrowUp'] = dy < -15;
+  keys['ArrowDown'] = dy > 15;
+  e.preventDefault();
+}, { passive: false });
+canvas.addEventListener('touchend', e => {
+  keys['ArrowLeft'] = keys['ArrowRight'] = keys['ArrowUp'] = keys['ArrowDown'] = false;
+  // Tap to interact
+  if (touchStart) {
+    const dx = e.changedTouches[0].clientX - touchStart.x;
+    const dy = e.changedTouches[0].clientY - touchStart.y;
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) tryInteract();
+  }
+  touchStart = null;
+  e.preventDefault();
+}, { passive: false });
+
+// ═══════════════════════════════════════════════════
+// START GAME
+// ═══════════════════════════════════════════════════
+function startGame(startingCash, bizName) {
+  G.charId = selectedChar;
+  G.cash = startingCash || 5000;
+  G.startCash = G.cash;
+  G.rep = 50;
+  G.running = true;
+  G.bizName = bizName || 'Bean & Brew';
+  // Fix player pixel position using actual TILE size at game start
+  player.px = player.x * TILE;
+  player.py = player.y * TILE;
+  document.getElementById('titleScreen').classList.remove('active');
+  document.getElementById('hud').style.display = 'block';
+  document.getElementById('taskPanel').style.display = 'none';
+  document.getElementById('taskBtn').style.display = 'block';
+  setupInteractables();
+  updateTasks();
+  updateHUD();
+  spawnCustomers();
+  updateAISugg();
+  requestAnimationFrame(gameLoop);
+
+  const stage = STAGES[0];
+  showDialogue('MENTOR 👨‍💼', stage.npcDialogue, [
+    { label: 'READY! →', fn: hideDialogue },
+    { label: '🤖 GET HINTS', secondary: true, fn: () => { toggleAI(); aiAutoHint('I just started the café game as a beginner. What should I do first?'); } }
+  ]);
+}
+
+function showRules() {
+  const overlay = document.getElementById('rulesOverlay');
+  overlay.style.display = 'flex';
+}
+
+function closeRulesAndStart() {
+  document.getElementById('rulesOverlay').style.display = 'none';
+  startGame(window._bizwiseCash || 5000, window._bizwiseBizName || 'Bean & Brew');
+}
+
+// Init title screen
+setupCharSelect();
+requestAnimationFrame(gameLoop);
+</script>
+
+<!-- RULES POPUP -->
+<div id="rulesOverlay" style="
+  display:none;position:fixed;inset:0;
+  background:rgba(15,31,92,0.80);
+  z-index:9999;align-items:center;justify-content:center;padding:20px;">
+
+  <div style="
+    background:#ffffff;border:3px solid #1a3fbe;border-radius:16px;
+    max-width:480px;width:100%;padding:36px;text-align:center;
+    box-shadow:0 10px 48px rgba(26,63,190,0.28);">
+
+    <div style="font-size:3.2rem;margin-bottom:10px;">☕</div>
+
+    <div style="font-family:'Press Start 2P',monospace;color:#1a3fbe;
+      font-size:15px;letter-spacing:1px;margin-bottom:6px;">
+      HOW TO PLAY
+    </div>
+    <div style="font-size:13px;color:#6080a0;margin-bottom:24px;font-weight:600;">
+      Bean &amp; Brew — Café Business Game
+    </div>
+
+    <div style="
+      background:#f0f4ff;border:2px solid #c8d8f0;
+      border-radius:12px;padding:20px 22px;margin-bottom:28px;text-align:left;">
+
+      <div style="display:flex;align-items:flex-start;gap:14px;margin-bottom:18px;">
+        <span style="font-size:2rem;flex-shrink:0;">🕹️</span>
+        <div>
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;
+            color:#1a3fbe;margin-bottom:7px;">MOVE YOUR CHARACTER</div>
+          <div style="font-size:14px;color:#0f1f5c;line-height:1.65;font-weight:600;">
+            Use <strong style="color:#1a3fbe;">W A S D</strong> or
+            <strong style="color:#1a3fbe;">Arrow Keys</strong> to walk around
+            the café. On mobile, swipe the screen to move.
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:flex-start;gap:14px;">
+        <span style="font-size:2rem;flex-shrink:0;">✨</span>
+        <div>
+          <div style="font-family:'Press Start 2P',monospace;font-size:9px;
+            color:#1a3fbe;margin-bottom:7px;">FIND THE GLOWING SPOTS</div>
+          <div style="font-size:14px;color:#0f1f5c;line-height:1.65;font-weight:600;">
+            Walk to a <strong style="color:#d4860a;">gold glowing spot</strong>
+            and press <strong style="color:#1a3fbe;">[E]</strong> to start a
+            business challenge. Complete all 4 tasks to move to the next stage.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <button onclick="closeRulesAndStart()" style="
+      font-family:'Press Start 2P',monospace;
+      background:#1a3fbe;color:#ffffff;
+      border:none;padding:16px 40px;font-size:12px;
+      border-radius:10px;cursor:pointer;
+      letter-spacing:1px;box-shadow:0 5px 0 #102590;
+      transition:all .2s;width:100%;">
+      ▶ LET'S GO — OPEN THE DOORS!
+    </button>
+
+  </div>
+</div>
+
+</body>
+</html>

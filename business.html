@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BizWise SA — Business Decisions</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+
+    .page-header {
+      margin-bottom: 28px;
+    }
+
+    .page-header p {
+      margin-top: 6px;
+    }
+
+    .decisions-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* --- Sliders --- */
+    .slider-group {
+      margin-bottom: 24px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .slider-label span {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .slider-value {
+      font-family: 'Righteous', cursive;
+      color: var(--gold);
+      font-size: 1.1rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .slider-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* --- Pricing Options --- */
+    .price-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .price-option {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      font-family: 'Nunito', sans-serif;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .price-option:hover,
+    .price-option.selected {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .price-option .icon {
+      display: block;
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+    }
+
+    .price-option .desc {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    /* --- Staff Options --- */
+    .staff-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .staff-option {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .staff-option:hover {
+      border-color: var(--border);
+    }
+
+    .staff-option .staff-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .staff-option .staff-icon {
+      font-size: 1.6rem;
+    }
+
+    .staff-option .staff-name {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .staff-option .staff-cost {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .staff-option input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    /* --- Budget Preview (sticky sidebar) --- */
+    .budget-preview {
+      position: sticky;
+      top: 80px;
+    }
+
+    .budget-preview h3 {
+      margin-bottom: 16px;
+    }
+
+    .budget-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .budget-line:last-of-type {
+      border-bottom: none;
+    }
+
+    .budget-line .b-label {
+      color: var(--muted);
+    }
+
+    .budget-line .b-value {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .budget-total {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 2px solid var(--gold);
+    }
+
+    .budget-total .b-label {
+      color: var(--gold) !important;
+      font-weight: 700;
+    }
+
+    .budget-total .b-value {
+      font-family: 'Righteous', cursive;
+      font-size: 1.2rem;
+    }
+
+    .concept-box {
+      background: var(--bg);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 14px 16px;
+      margin-top: 16px;
+      font-size: 0.85rem;
+    }
+
+    .concept-box strong {
+      color: var(--gold);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 700px) {
+      .decisions-layout {
+        grid-template-columns: 1fr;
+      }
+      .budget-preview {
+        position: static;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <span class="logo">🇿🇦 BizWise SA</span>
+    <div class="nav-links">
+      <a href="dashboard.html">🏠 Dashboard</a>
+      <a href="index.html">Logout</a>
+    </div>
+  </nav>
+
+  <div class="page container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div class="round-badge"
+           style="display:inline-block; background:var(--gold); color:#000;
+                  font-family:'Righteous',cursive; font-size:0.85rem;
+                  padding:4px 14px; border-radius:99px; margin-bottom:10px;">
+        📅 Month 1 of 6 — Decision Phase
+      </div>
+      <h1>Make Your Decisions</h1>
+      <p>Plan every rand carefully. Your choices now determine your profit at the end of the month.</p>
+    </div>
+
+    <div class="decisions-layout">
+
+      <!-- LEFT: Decision Controls -->
+      <div>
+
+        <!-- Stock Spend -->
+        <div class="card">
+          <h3>📦 Stock Purchase</h3>
+          <p style="margin-bottom:16px; font-size:0.88rem;">
+            More stock means more sales potential — but higher costs if it doesn't sell.
+          </p>
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Stock Budget</span>
+              <span class="slider-value" id="stock-display">R2,000</span>
+            </div>
+            <input type="range" id="stock-slider"
+                   min="500" max="8000" step="100" value="2000"
+                   oninput="updatePreview()" />
+            <div class="slider-hint">R500 minimum — R8,000 maximum per month</div>
+          </div>
+        </div>
+
+        <!-- Marketing Spend -->
+        <div class="card">
+          <h3>📣 Marketing Budget</h3>
+          <p style="margin-bottom:16px; font-size:0.88rem;">
+            Marketing brings in more customers. Track your ROI — is it worth the spend?
+          </p>
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>Marketing Budget</span>
+              <span class="slider-value" id="marketing-display">R500</span>
+            </div>
+            <input type="range" id="marketing-slider"
+                   min="0" max="3000" step="100" value="500"
+                   oninput="updatePreview()" />
+            <div class="slider-hint">R0 (no marketing) — R3,000 maximum</div>
+          </div>
+        </div>
+
+        <!-- Pricing Strategy -->
+        <div class="card">
+          <h3>💰 Pricing Strategy</h3>
+          <p style="margin-bottom:16px; font-size:0.88rem;">
+            Budget pricing brings more customers but lower profit per sale.
+            Premium pricing means fewer customers but higher margins.
+          </p>
+          <div class="price-options">
+            <button class="price-option selected" onclick="selectPrice(this, 'budget')">
+              <span class="icon">💸</span>
+              Budget
+              <div class="desc">High volume, low margin</div>
+            </button>
+            <button class="price-option" onclick="selectPrice(this, 'standard')">
+              <span class="icon">⚖️</span>
+              Standard
+              <div class="desc">Balanced approach</div>
+            </button>
+            <button class="price-option" onclick="selectPrice(this, 'premium')">
+              <span class="icon">💎</span>
+              Premium
+              <div class="desc">Low volume, high margin</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Staff Hiring -->
+        <div class="card">
+          <h3>👥 Hire Staff</h3>
+          <p style="margin-bottom:16px; font-size:0.88rem;">
+            Staff increase your capacity and sales — but add fixed wage costs every month.
+          </p>
+          <div class="staff-grid">
+
+            <div class="staff-option">
+              <div class="staff-info">
+                <span class="staff-icon">👔</span>
+                <div>
+                  <div class="staff-name">Manager</div>
+                  <div class="staff-cost">R3,200 / month — boosts operations efficiency</div>
+                </div>
+              </div>
+              <input type="checkbox" id="staff-manager"
+                     onchange="updatePreview()" />
+            </div>
+
+            <div class="staff-option">
+              <div class="staff-info">
+                <span class="staff-icon">🧾</span>
+                <div>
+                  <div class="staff-name">Cashier</div>
+                  <div class="staff-cost">R1,800 / month — handles more customers</div>
+                </div>
+              </div>
+              <input type="checkbox" id="staff-cashier"
+                     onchange="updatePreview()" />
+            </div>
+
+            <div class="staff-option">
+              <div class="staff-info">
+                <span class="staff-icon">🚚</span>
+                <div>
+                  <div class="staff-name">Delivery Driver</div>
+                  <div class="staff-cost">R2,400 / month — unlocks delivery revenue</div>
+                </div>
+              </div>
+              <input type="checkbox" id="staff-delivery"
+                     onchange="updatePreview()" />
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Confirm Button -->
+        <button class="btn btn-gold btn-full"
+                style="font-size:1.1rem; padding:16px;"
+                onclick="confirmDecisions()">
+          ✅ Confirm Decisions — Go to Random Event
+        </button>
+
+      </div>
+      <!-- end LEFT -->
+
+      <!-- RIGHT: Budget Preview -->
+      <div class="budget-preview">
+        <div class="card">
+          <h3>📋 Live Budget Preview</h3>
+
+          <div class="budget-line">
+            <span class="b-label">💰 Starting Cash</span>
+            <span class="b-value gold">R15,000</span>
+          </div>
+          <div class="budget-line">
+            <span class="b-label">📦 Stock Cost</span>
+            <span class="b-value" id="prev-stock">− R2,000</span>
+          </div>
+          <div class="budget-line">
+            <span class="b-label">📣 Marketing</span>
+            <span class="b-value" id="prev-marketing">− R500</span>
+          </div>
+          <div class="budget-line">
+            <span class="b-label">🏠 Rent (fixed)</span>
+            <span class="b-value">− R4,500</span>
+          </div>
+          <div class="budget-line">
+            <span class="b-label">👥 Staff Wages</span>
+            <span class="b-value" id="prev-wages">− R0</span>
+          </div>
+
+          <div class="budget-line budget-total">
+            <span class="b-label">💸 Total Spend</span>
+            <span class="b-value" id="prev-total">R7,000</span>
+          </div>
+
+          <div class="budget-line">
+            <span class="b-label">📈 Est. Revenue</span>
+            <span class="b-value profit" id="prev-revenue">R9,200</span>
+          </div>
+
+          <div class="budget-line">
+            <span class="b-label">🏆 Est. Profit</span>
+            <span class="b-value" id="prev-profit">R2,200</span>
+          </div>
+
+        </div>
+
+        <!-- Concept Box -->
+        <div class="concept-box">
+          <strong>📚 Concept: Opportunity Cost</strong>
+          Every rand you spend on one thing is a rand you cannot spend on
+          something else. Choose wisely — there is no perfect budget.
+        </div>
+
+      </div>
+      <!-- end RIGHT -->
+
+    </div>
+  </div>
+
+  <script>
+    const RENT = 4500;
+    let selectedPrice = 'budget';
+
+    // Price multipliers
+    const priceMultiplier = {
+      budget:   1.0,
+      standard: 1.2,
+      premium:  1.45
+    };
+
+    // Format number as Rands
+    function toRand(n) {
+      return 'R' + Math.round(n).toLocaleString('en-ZA');
+    }
+
+    // Highlight selected pricing option
+    function selectPrice(el, type) {
+      document.querySelectorAll('.price-option')
+              .forEach(b => b.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedPrice = type;
+      updatePreview();
+    }
+
+    // Recalculate and update sidebar every time anything changes
+    function updatePreview() {
+      const stock     = parseInt(document.getElementById('stock-slider').value);
+      const marketing = parseInt(document.getElementById('marketing-slider').value);
+      const manager   = document.getElementById('staff-manager').checked;
+      const cashier   = document.getElementById('staff-cashier').checked;
+      const delivery  = document.getElementById('staff-delivery').checked;
+
+      // Update slider display values
+      document.getElementById('stock-display').textContent     = toRand(stock);
+      document.getElementById('marketing-display').textContent = toRand(marketing);
+
+      // Calculate wages
+      const wages = (manager ? 3200 : 0)
+                  + (cashier  ? 1800 : 0)
+                  + (delivery ? 2400 : 0);
+
+      // Total spend
+      const totalSpend = stock + marketing + RENT + wages;
+
+      // Estimate revenue
+      // Base: stock × 2.2, boosted by marketing and price multiplier
+      const marketingBoost = 1 + (marketing / 3000) * 0.5;
+      const staffBoost     = 1 + (manager ? 0.1 : 0)
+                               + (cashier  ? 0.05 : 0)
+                               + (delivery ? 0.08 : 0);
+      const estRevenue = stock * 2.2
+                       * priceMultiplier[selectedPrice]
+                       * marketingBoost
+                       * staffBoost;
+
+      const estProfit = estRevenue - totalSpend;
+
+      // Update sidebar
+      document.getElementById('prev-stock').textContent
+        = '− ' + toRand(stock);
+      document.getElementById('prev-marketing').textContent
+        = '− ' + toRand(marketing);
+      document.getElementById('prev-wages').textContent
+        = wages > 0 ? '− ' + toRand(wages) : '− R0';
+      document.getElementById('prev-total').textContent
+        = toRand(totalSpend);
+      document.getElementById('prev-revenue').textContent
+        = toRand(estRevenue);
+
+      // Profit in

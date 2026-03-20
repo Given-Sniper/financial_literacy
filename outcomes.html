@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BizWise SA — Outcomes</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+
+    .outcome-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .outcome-header p {
+      margin-top: 8px;
+    }
+
+    .result-banner {
+      border-radius: var(--radius);
+      padding: 20px 28px;
+      text-align: center;
+      margin-bottom: 28px;
+      font-family: 'Righteous', cursive;
+      font-size: 1.4rem;
+    }
+
+    .result-banner.profit {
+      background: rgba(46,160,67,0.12);
+      border: 2px solid var(--green);
+      color: var(--green);
+    }
+
+    .result-banner.loss {
+      background: rgba(218,54,51,0.12);
+      border: 2px solid var(--red);
+      color: var(--red);
+    }
+
+    .result-banner.breakeven {
+      background: rgba(245,197,24,0.1);
+      border: 2px solid var(--gold);
+      color: var(--gold);
+    }
+
+    /* --- Income Statement --- */
+    .income-statement {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    .income-statement tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .income-statement tr:last-child {
+      border-bottom: none;
+    }
+
+    .income-statement td {
+      padding: 12px 8px;
+    }
+
+    .income-statement .item-label {
+      color: var(--muted);
+    }
+
+    .income-statement .item-value {
+      text-align: right;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .income-statement .section-header td {
+      color: var(--gold);
+      font-family: 'Righteous', cursive;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding-top: 20px;
+      padding-bottom: 4px;
+      border-bottom: none;
+    }
+
+    .income-statement .subtotal td {
+      font-weight: 700;
+      color: var(--text);
+      border-top: 1px solid var(--border);
+    }
+
+    .income-statement .grand-total td {
+      font-family: 'Righteous', cursive;
+      font-size: 1.1rem;
+      border-top: 2px solid var(--gold);
+      padding-top: 16px;
+    }
+
+    .income-statement .grand-total .item-label {
+      color: var(--gold);
+    }
+
+    /* --- Bar Chart --- */
+    .chart-wrap {
+      margin-top: 20px;
+    }
+
+    .chart-title {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      height: 160px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .bar-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .bar-item .bar {
+      width: 100%;
+      border-radius: 6px 6px 0 0;
+      transition: height 0.6s ease;
+      min-height: 4px;
+    }
+
+    .bar-item .bar-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .bar-item .bar-amount {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    /* --- Reputation --- */
+    .rep-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .rep-score {
+      font-family: 'Righteous', cursive;
+      font-size: 1.4rem;
+      color: var(--gold);
+    }
+
+    .rep-change {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* --- Two column layout --- */
+    .outcomes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 680px) {
+      .outcomes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <span class="logo">🇿🇦 BizWise SA</span>
+    <div class="nav-links">
+      <a href="dashboard.html">🏠 Dashboard</a>
+      <a href="index.html">Logout</a>
+    </div>
+  </nav>
+
+  <div class="page container">
+
+    <!-- Header -->
+    <div class="outcome-header">
+      <div style="display:inline-block; background:var(--gold); color:#000;
+                  font-family:'Righteous',cursive; font-size:0.85rem;
+                  padding:4px 14px; border-radius:99px; margin-bottom:10px;">
+        📅 Month 1 of 6 — Results
+      </div>
+      <h1>This Month's Results</h1>
+      <p>Here is your full income statement for Month 1. Study every line.</p>
+    </div>
+
+    <!-- Result Banner -->
+    <div class="result-banner profit">
+      🎉 Profitable Month! — You made a net profit of R2,770
+    </div>
+
+    <div class="outcomes-grid">
+
+      <!-- Income Statement -->
+      <div class="card">
+        <h3 style="margin-bottom:16px;">📄 Income Statement</h3>
+        <table class="income-statement">
+
+          <tr class="section-header">
+            <td colspan="2">Revenue</td>
+          </tr>
+          <tr>
+            <td class="item-label">Sales Revenue</td>
+            <td class="item-value profit">R18,500</td>
+          </tr>
+
+          <tr class="section-header">
+            <td colspan="2">Cost of Goods</td>
+          </tr>
+          <tr>
+            <td class="item-label">Stock / COGS</td>
+            <td class="item-value loss">− R7,030</td>
+          </tr>
+          <tr class="subtotal">
+            <td class="item-label">Gross Profit</td>
+            <td class="item-value profit">R11,470</td>
+          </tr>
+
+          <tr class="section-header">
+            <td colspan="2">Fixed Costs</td>
+          </tr>
+          <tr>
+            <td class="item-label">Rent</td>
+            <td class="item-value loss">− R4,500</td>
+          </tr>
+          <tr>
+            <td class="item-label">Marketing</td>
+            <td class="item-value loss">− R1,000</td>
+          </tr>
+          <tr>
+            <td class="item-label">Staff Wages</td>
+            <td class="item-value loss">− R3,200</td>
+          </tr>
+
+          <tr class="grand-total">
+            <td class="item-label">NET PROFIT</td>
+            <td class="item-value profit" style="font-size:1.2rem;">R2,770</td>
+          </tr>
+
+        </table>
+      </div>
+
+      <!-- Right Column -->
+      <div>
+
+        <!-- Bar Chart -->
+        <div class="card">
+          <h3 style="margin-bottom:16px;">📊 Visual Breakdown</h3>
+          <div class="chart-wrap">
+            <div class="chart-title">Revenue vs Costs (Month 1)</div>
+            <div class="bar-chart">
+
+              <div class="bar-item">
+                <div class="bar-amount">R18,500</div>
+                <div class="bar"
+                     style="height:100%; background: var(--green);"></div>
+                <div class="bar-label">Revenue</div>
+              </div>
+
+              <div class="bar-item">
+                <div class="bar-amount">R7,030</div>
+                <div class="bar"
+                     style="height:38%; background: var(--red);"></div>
+                <div class="bar-label">COGS</div>
+              </div>
+
+              <div class="bar-item">
+                <div class="bar-amount">R8,700</div>
+                <div class="bar"
+                     style="height:47%; background:#E09B2D;"></div>
+                <div class="bar-label">Fixed Costs</div>
+              </div>
+
+              <div class="bar-item">
+                <div class="bar-amount">R2,770</div>
+                <div class="bar"
+                     style="height:15%; background: var(--gold);"></div>
+                <div class="bar-label">Net Profit</div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Reputation -->
+        <div class="card" style="margin-top:20px;">
+          <h3 style="margin-bottom:14px;">⭐ Reputation Score</h3>
+          <div class="rep-row">
+            <span class="rep-score">87 / 100</span>
+            <span class="rep-change profit">▲ +12 this month</span>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-fill" style="width: 87%;"></div>
+          </div>
+          <p style="font-size:0.82rem; margin-top:8px;">
+            Your pivot to online orders impressed customers.
+            High reputation = more customers next month.
+          </p>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="card" style="margin-top:20px;">
+          <h3 style="margin-bottom:14px;">📐 Key Metrics</h3>
+
+          <div style="margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between;
+                        font-size:0.88rem; margin-bottom:4px;">
+              <span style="color:var(--muted);">Gross Margin</span>
+              <span style="font-weight:700; color:var(--text);">62%</span>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar-fill" style="width:62%;"></div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between;
+                        font-size:0.88rem; margin-bottom:4px;">
+              <span style="color:var(--muted);">Marketing ROI</span>
+              <span style="font-weight:700; color:var(--green);">340%</span>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar-fill"
+                   style="width:85%; background:var(--green);"></div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between;
+                        font-size:0.88rem; margin-bottom:4px;">
+              <span style="color:var(--muted);">Break-even Revenue</span>
+              <span style="font-weight:700; color:var(--text);">R14,032</span>
+            </div>
+            <div class="bar-wrap">
+              <div class="bar-fill"
+                   style="width:76%; background:#E09B2D;"></div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Concept Box -->
+    <div style="background:var(--bg); border-left:3px solid var(--gold);
+                border-radius: 0 var(--radius) var(--radius) 0;
+                padding:14px 16px; margin:24px 0; font-size:0.88rem;">
+      <strong style="color:var(--gold); display:block; margin-bottom:4px;">
+        📚 Concept: Gross Margin & Break-even
+      </strong>
+      Gross Margin = (Revenue − COGS) ÷ Revenue × 100%.
+      Your gross margin is 62% — meaning for every R100 you earn,
+      R62 is available to cover fixed costs and profit.
+      Break-even = Fixed Costs ÷ Gross Margin % = R8,700 ÷ 0.62 = <strong>R14,032</strong>.
+      You needed at least R14,032 in revenue to avoid a loss. You made R18,500. ✅
+    </div>
+
+    <!-- Continue Button -->
+    <button class="btn btn-gold btn-full"
+            style="font-size:1.1rem; padding:16px;"
+            onclick="window.location.href='feedback.html'">
+      💡 Get Personalised Feedback →
+    </button>
+
+  </div>
+
+</body>
+</html>
